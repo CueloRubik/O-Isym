@@ -53,10 +53,11 @@
     'fit-view': [['path',{d:'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5 M8 8h8v8H8z'}]],
     'center': [['circle',{cx:12,cy:12,r:8}],['path',{d:'M12 2v5 M12 17v5 M2 12h5 M17 12h5'}]]
   };
+  const STUDIO_NAV = {"today":[["path",{"d":"M4 19h16M6 16a6 6 0 0 1 12 0Z"}],["path",{"d":"M12 2v3M4.6 5.2l2 2M19.4 5.2l-2 2M2 12h3M19 12h3"}]],"calendar":[["rect",{"x":3,"y":5,"w":18,"h":16,"rx":3}],["path",{"d":"M3 10h18M7 3v4M17 3v4M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2"}]],"tasks":[["rect",{"x":3,"y":4,"w":18,"h":17,"rx":2.5}],["path",{"d":"m6 9 1.6 1.6L11 7.2M13 9h4M6 15h3m4 0h4M6 18h3m4 0h4"}]],"activities":[["path",{"d":"M4 6 12 2l8 4v12l-8 4-8-4Z"}],["path",{"d":"m4 6 8 4 8-4M12 10v12M8 4l8 4v5"}]],"goals":[["circle",{"cx":11,"cy":13,"r":8}],["path",{"d":"M13.5 9.5a4 4 0 1 0 1.5 4.3M11 13l9-9M17 4h3v3"}]],"dashboard":[["rect",{"x":3,"y":4,"w":18,"h":16,"rx":3}],["path",{"d":"M7 7h4v4H7zM14 12h4v5h-4zM8 14l3 2m2-8 4 1"}]],"timer":[["circle",{"cx":12,"cy":13,"r":8.5}],["path",{"d":"M9 2h6M12 8v5l3.5 2M19 5l1.5 1.5"}]],"insights":[["path",{"d":"M3 20h18M4 18v-5l4-3 4 3 5-8 3 2v11Z"}],["path",{"d":"m4 13 4-3 4 3 5-8 3 2M7 17v1m5-1v1m5-6v6"}]],"profiles":[["circle",{"cx":9,"cy":8,"r":3.4}],["path",{"d":"M3 20v-2a6 6 0 0 1 12 0v2M17 5a3.2 3.2 0 0 1 0 6.4M17.5 14.5a5 5 0 0 1 3.5 4.7V20"}]],"settings":[["path",{"d":"M9.5 3h5l.6 2.5 2 .9 2.2-1.1 2.5 4.3-1.8 1.8v2.2l1.8 1.8-2.5 4.3-2.2-1.1-2 .9-.6 2.5h-5l-.6-2.5-2-.9-2.2 1.1-2.5-4.3L4 13.6v-2.2L2.2 9.6l2.5-4.3 2.2 1.1 2-.9Z"}],["circle",{"cx":12,"cy":12.5,"r":3.1,"fill":"var(--ui-sidebar)"}]]};
   const TAGS={path:'path',circle:'circle',rect:'rect'};
   function glyph(path, documentRef, className='ui-icon', alt='') {
     const name=String(path).split('/').pop().replace(/\.png$/,'');
-    const shapes=SHAPES[name];
+    const shapes=className.split(/\s+/).includes('nav-icon-image') && STUDIO_NAV[name] || SHAPES[name];
     if(!shapes) return null;
     const ns='http://www.w3.org/2000/svg';
     const svg=documentRef.createElementNS(ns,'svg');

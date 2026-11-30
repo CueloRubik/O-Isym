@@ -100,3 +100,19 @@ html[data-scheme] .studio-immersive .workspace-main .studio-focus-stage .focus-c
 @media(max-width:720px){html[data-scheme] .workspace-shell{align-items:stretch}html[data-scheme] .workspace-shell .workspace-sidebar,html[data-scheme] .workspace-shell.is-sidebar-collapsed .workspace-sidebar{position:relative;width:100%;height:auto;flex:0 0 auto;padding:7px 12px;overflow:visible}html[data-scheme] .workspace-main[data-view="today"] .welcome-card{display:flex;align-items:stretch;gap:9px}html[data-scheme] .workspace-main[data-view="today"] .today-metric:nth-child(2){border-right:0}}
 @media(prefers-reduced-motion:reduce){.studio-tool,.studio-focus-stage *,html[data-scheme] .workspace-sidebar .nav-icon-image{transition:none!important;animation:none!important}}
 .reduce-motion .studio-tool,.reduce-motion .studio-focus-stage *,.reduce-motion .nav-icon-image{transition:none!important;animation:none!important}
+
+/* A two-tone signature for the standard navigation set; user-selected bold,
+   filled, PNG and custom colors remain available. */
+html[data-icon-mode="vector"][data-icon-variant="outline"][data-icon-tone="automatic"] .workspace-sidebar .nav-icon-image.icon-glyph>:first-child{fill:currentColor;fill-opacity:.16}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="profiles"] .icon-glyph{color:#7f8db0}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="settings"] .icon-glyph{color:#869497}
+html[data-scheme] .workspace-main .calendar-day{border-radius:var(--ui-radius-control)}
+html[data-scheme] .workspace-main .card .task-row .task-check{transition:background .15s,transform .15s}
+html[data-scheme] .workspace-main .card .task-row .task-check:active{transform:scale(.88)}
+html[data-scheme] .workspace-main .card .task-row:focus-within{background:var(--ui-hover)}
+html[data-scheme] .workspace-main .form-card .field{margin-bottom:3px}
+html[data-scheme] .workspace-main .card .history-row{border-radius:0}
+.studio-immersive .studio-focus-stage>.button-group:hover,.studio-immersive .studio-stage-tools:hover{opacity:1;pointer-events:auto}
+html[data-scheme] .workspace-main .studio-focus-stage .focus-clock{font-weight:600}
+@media(prefers-reduced-motion:reduce){html[data-scheme] .workspace-main .card .task-row .task-check{transition:none}}
+.reduce-motion .task-check{transition:none!important}

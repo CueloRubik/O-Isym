@@ -7,3 +7,5 @@ Ilustraciones desk.svg y night.svg originales. Fotos: Martin Adams (https://unsp
 Referencias: https://developer.apple.com/design/human-interface-guidelines/sidebars y https://developer.apple.com/design/human-interface-guidelines/going-full-screen.
 
 Validar manualmente en Catalina: ventanas estrechas, temas claros y oscuros, sesión activa y en pausa, alarmas, música, salida Escape, persistencia. No se modifica la versión ni los instaladores.
+
+Segunda revisión: iconos de navegación vectoriales redibujados, estilo bicolor por defecto y microinteracciones; referencia adicional https://help.opera.com/en/latest/browser-window/ y https://www.opera.com/gx/features/workspaces .

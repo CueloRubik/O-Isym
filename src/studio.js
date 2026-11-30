@@ -25,7 +25,7 @@ function sync(main,id){
  if(main.dataset.view!=='focus'){stage=null;return;}
  profile=String(id);stage=main.querySelector('.studio-focus-stage');if(!stage)return;
  const panel=main.querySelector('.focus-panel'),toolbar=document.createElement('div');toolbar.className='studio-stage-tools';
- const expand=document.createElement('button');expand.type='button';expand.className='studio-tool studio-expand';expand.addEventListener('click',()=>immersive?leave():enter());toolbar.append(expand);stage.append(toolbar);
+ const expand=document.createElement('button');expand.type='button';expand.className='studio-tool studio-expand';expand.addEventListener('click',e=>{if(immersive)leave();else enter();if(e.detail>0)expand.blur();});toolbar.append(expand);stage.append(toolbar);
  const gallery=document.createElement('div');gallery.className='studio-scene-gallery';
  scenes.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='studio-scene-choice';b.dataset.scene=s.id;const preview=document.createElement('span');preview.className='studio-scene-thumb';if(s.file)preview.style.backgroundImage='url("assets/studio/'+s.file+'")';const label=document.createElement('span');label.textContent=s.name;b.append(preview,label);b.addEventListener('click',()=>applyScene(s.id));gallery.append(b);});
  const picker=disclosure('Ambiente visual',[gallery],true);stage.after(picker);
