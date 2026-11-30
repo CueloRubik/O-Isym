@@ -628,19 +628,19 @@ function buildShell() {
     group.append(list); nav.append(group);
   };
   addGroup('ISYM KIDS', [['kids-home','Mi día','navigation/today.png'],['kids-focus','Focus','focus/timer.png'],['kids-catalog','Explorar','navigation/activities.png'],['kids-rewards','Premios','navigation/dashboard.png'],['kids-brain','Brain Start','navigation/goals.png'],['kids-family','Familia','actions/profiles.png']]);
-  addGroup('PLANIFICAR', [
-    ['today', 'Hoy', 'navigation/today.png'],
-    ['calendar', 'Calendario', 'navigation/calendar.png'],
+  addGroup('MI DÍA', [
+    ['today', 'Mi día', 'navigation/today.png'],
+    ['calendar', 'Agenda', 'navigation/calendar.png'],
     ['tasks', 'Tareas', 'navigation/tasks.png'],
+    ['focus', 'Focus', 'focus/timer.png']
+  ]);
+  addGroup('MI ESPACIO', [
     ['activities', 'Actividades', 'navigation/activities.png'],
-    ['goals', 'Objetivos', 'navigation/goals.png']
-  ]);
-  addGroup('EXPLORAR Y CREAR', [
+    ['goals', 'Objetivos', 'navigation/goals.png'],
     ['planner', 'Pizarrones', 'navigation/dashboard.png'],
-    ['focus', 'Focus', 'focus/timer.png'],
-    ['insights', 'Estadísticas', 'navigation/insights.png']
+    ['insights', 'Mi avance', 'navigation/insights.png']
   ]);
-  addGroup('TU ESPACIO', [
+  addGroup('CONFIGURACIÓN', [
     ['profiles', 'Perfiles', 'actions/profiles.png'],
     ['settings', 'Ajustes', 'interface/settings.png']
   ]);
@@ -710,9 +710,9 @@ function updateShell() {
   applyProfileAppearance();
   root.classList.toggle('reduce-motion', state.profile.preferences.motionEnabled === false);
   $('#topbar-date').textContent = dateLabel(localDate(), { weekday: 'short', day: 'numeric', month: 'long' });
-  const viewNames = { today: 'Hoy', calendar: 'Calendario', tasks: 'Tareas',
+  const viewNames = { today: 'Mi día', calendar: 'Agenda', tasks: 'Tareas',
     activities: 'Actividades', goals: 'Objetivos', planner: 'Pizarrones',
-    focus: 'Focus', insights: 'Estadísticas', profiles: 'Perfiles', settings: 'Ajustes', 'kids-home':'Mi día','kids-focus':'Focus','kids-catalog':'Explorar','kids-brain':'Brain Start','kids-rewards':'Mi colección','kids-family':'Familia' };
+    focus: 'Focus', insights: 'Mi avance', profiles: 'Perfiles', settings: 'Ajustes', 'kids-home':'Mi día','kids-focus':'Focus','kids-catalog':'Explorar','kids-brain':'Brain Start','kids-rewards':'Mi colección','kids-family':'Familia' };
   $('#topbar-view-name').textContent = viewNames[state.view] || 'Hoy';
   $('#topbar-inbox').textContent = getUnscheduledTasks(state.profile).length + ' sin programar';
   const shell = $('.workspace-shell');
@@ -741,6 +741,22 @@ function updateShell() {
   else (renderers[state.view] || renderToday)(main);
   if (!window.OIsymKids?.active(state)&&(state.showTaskForm || state.editingTaskId)) renderSharedTaskDialog(main);
   window.OIsymStudio?.sync(main, state.profile.id);
+  window.OIsymDesk?.enhance(main,{profile:state.profile,today:localDate(),date:state.selectedDate,apply:async(item,category,mode,date)=>{
+    if(window.OIsymKids?.active(state))return false;
+    if(!await flushAppearanceChanges())return false;
+    if(!window.OIsymPlanning.validDate(date))return false;
+    const previous=cloneActiveProfile();
+    let activity=state.profile.activities.find(a=>!a.archived&&a.name.toLocaleLowerCase('es')===item.title.toLocaleLowerCase('es')&&a.category===category);
+    if(mode==='save'&&activity){showToast('Esta actividad ya está en tu catálogo.');return true;}
+    if(mode==='save'&&!activity){activity=createActivity({name:item.title,category,durationMinutes:item.minutes});state.profile.activities.unshift(activity);}
+    if(mode==='plan'){
+      if(state.profile.tasks.some(t=>t.status==='pending'&&t.title===item.title&&t.scheduledDate===date)){showToast('Esta actividad ya está en el plan de ese día.');return true;}
+      state.profile=taskMutation(state.profile,{type:'create',data:{title:item.title,estimatedMinutes:item.minutes,activityId:activity?.id||null,scheduledDate:date}});
+    }
+    if(!await save()){restoreActiveProfile(previous);updateShell();return false;}
+    showToast(mode==='save'?'Actividad guardada.':'Actividad añadida al plan.');updateShell();return true;
+  }});
+
   if(window.oisym?.platform==='android')window.dispatchEvent(new CustomEvent('oisym:rendered',{detail:{view:state.view}}));
 }
 

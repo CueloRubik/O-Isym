@@ -432,3 +432,16 @@ html.oisym-android[data-scheme] #app.kids-focus-full .kids-focus-rail{display:no
 html.oisym-android[data-scheme] #app.compact-studio .workspace-main[data-view="tasks"],html.oisym-android[data-scheme] #app.compact-studio .workspace-main[data-view="focus"]{overflow-y:auto}
 html.oisym-android[data-scheme] #app.compact-studio .workspace-main[data-view="today"] .dashboard-grid{flex:none}
 html.oisym-android[data-scheme] #app.compact-studio .workspace-main .task-toolbar .button{min-height:44px}
+
+/* Narrow phones: every control stays inside the available column. */
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .task-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;min-width:0;gap:7px}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .task-toolbar .search-field{grid-column:1/-1;min-width:0;width:100%;max-width:100%}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .task-toolbar :is(select,button,input){min-width:0;width:100%;max-width:100%}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .desk-library-grid{overflow:visible;grid-template-columns:minmax(0,1fr)}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .desk-library{flex:none}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .desk-library-controls{display:grid;grid-template-columns:minmax(0,1fr)}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .desk-date{width:100%}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .desk-library-actions button{min-height:44px}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .desk-library-item .desk-art{width:38px;height:38px}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .desk-shortcuts{grid-template-columns:minmax(0,1fr)}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .desk-welcome{display:flex;align-items:stretch;padding-right:85px}

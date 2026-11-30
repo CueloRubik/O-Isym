@@ -40,7 +40,7 @@ async function renderer({ systemDark = false, storage: storageOverride, startInB
     onSaveBeforeClose: cb => { close = cb; }
   };
   if (storageOverride) w.oisym.storage = storageOverride;
-  for (const file of ['kids-core.js','domain.js','planning.js','appearance.js','icons.js','focus-audio.js','studio.js','kids-ui.js','app.js']) {
+  for (const file of ['kids-core.js','domain.js','planning.js','appearance.js','icons.js','focus-audio.js','studio.js','kids-ui.js','desk.js','app.js']) {
     w.eval(fs.readFileSync(path.join(__dirname,'../../src',file),'utf8') + (file==='app.js' ? '\nwindow.testApp={state,save,flushIdeaChanges,flushAppearanceChanges,restoreIdeaBoardHistory,updateShell,iconImage,finishFocus,refreshFocusClock};' : ''));
   }
   await wait();

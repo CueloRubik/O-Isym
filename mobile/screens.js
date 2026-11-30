@@ -62,6 +62,7 @@
   if(!rows.length)preview.append(node('p','muted','Tu día está despejado. Añade una tarea cuando la necesites.'));
   const link=action('Ver mi día',()=>tabs.select('day'),'mobile-inline-link');preview.append(link);summary.append(preview);
   const focus=grid.querySelector('.focus-card');if(focus)summary.append(focus);
+  const shortcuts=grid.querySelector('.desk-shortcuts');if(shortcuts)summary.append(shortcuts);
   const daily=[grid.querySelector('.today-agenda-card'),grid.querySelector('.today-task-card'),grid.querySelector('.today-inbox-card'),grid.querySelector('.today-overdue-card')];
   const progress=[grid.querySelector('.today-completed-card'),grid.querySelector('.today-suggestions-card'),grid.querySelector('.today-week-card')];
   grid.remove();const tabs=panes(main,[{key:'summary',label:'Resumen',nodes:[summary]},{key:'day',label:'Mi día · '+rows.length,nodes:daily},{key:'progress',label:'Avance',nodes:progress}],'today','summary');
