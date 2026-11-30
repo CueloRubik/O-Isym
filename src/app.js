@@ -884,7 +884,7 @@ function buildShell() {
   inbox.setAttribute('aria-live', 'polite');
   topRight.append(inbox, button('Hoy', 'topbar-today', 'button secondary topbar-today'),
     button('Calendario', 'topbar-calendar', 'button secondary topbar-calendar'));
-  const quickTask = button('+ Nueva tarea', 'quick-task', 'button primary topbar-create');
+  const quickTask = button('Nueva tarea', 'quick-task', 'button primary topbar-create');
   quickTask.prepend(iconImage('interface/add.png', '', 'button-icon'));
   topRight.append(quickTask);
   topbar.append(topLeft, topRight);
@@ -1094,8 +1094,7 @@ function renderToday(main) {
   progress.append(progressTop, bar);
   hero.append(progress);
   const heroActions = element('div', 'today-hero-actions');
-  heroActions.append(button('Organizar el día', 'navigate-date', 'button primary', { date }),
-    button('+ Capturar tarea', 'quick-task', 'button secondary'));
+  heroActions.append(button('Organizar el día', 'navigate-date', 'button primary', { date }));
   hero.append(heroActions);
   main.append(hero);
 
@@ -1192,9 +1191,7 @@ function renderToday(main) {
 }
 
 function renderTasks(main) {
-  const header=element('div','view-heading-row');
-  header.append(heading('Tareas','Todo lo que quieres hacer, en un solo lugar.','navigation/tasks.png'));
-  const create=button('+ Nueva tarea','new-task','button primary');create.id='task-create-button';
+  const create=button('Nueva tarea','new-task','button primary');create.id='task-create-button';
   const toolbar = element('div', 'toolbar task-toolbar');
   const filter = select('task-filter', [
     { value: 'inbox', label: 'Bandeja de entrada' }, { value: 'active', label: 'Pendientes' }, { value: 'all', label: 'Todas' }, { value: 'done', label: 'Completadas' }
@@ -1208,7 +1205,7 @@ function renderTasks(main) {
   searchWrap.append(iconImage('interface/search.png', '', 'search-icon'), search);
   toolbar.append(searchWrap, filter, create);
   main.append(toolbar);
-  const list = card('tasks-results-card');
+  const list = card('card tasks-results-card');
   list.id = 'tasks-results';
   const render = () => {
     list.replaceChildren();
@@ -2652,7 +2649,7 @@ function renderFocus(main) {
     actions.append(button('Tomar descanso · ' + state.profile.preferences.breakMinutes + ' min', 'focus-break', 'button secondary'));
   }
   else if (saveBlocked) {
-    focusCard.append(element('p', 'small-note', 'El tiempo terminó, pero falta guardar la sesión. Tus datos siguen abiertos. Revisa el almacenamiento y vuelve a intentar.'));
+    stage.append(element('p', 'small-note compact-focus-error', 'El tiempo terminó, pero falta guardar la sesión. Tus datos siguen abiertos. Revisa el almacenamiento y vuelve a intentar.'));
     actions.append(button('Reintentar guardar sesión', 'focus-retry-save', 'button primary large'));
   } else {
     actions.append(button(focus.pausedAt ? 'Reanudar' : 'Pausar', 'focus-toggle', 'button primary large'));
@@ -2815,7 +2812,7 @@ function renderInsights(main) {
   });
   main.append(metrics);
 
-  const week = card('compact-week-chart');
+  const week = card('card compact-week-chart');
   week.append(heading('Actividad de la semana', 'Tareas completadas por día. Las barras se ajustan a tu propia semana.'));
   const dailyCounts = days.map(day => state.profile.tasks.filter(task => task.status === 'done' && task.completedAt && task.completedAt.slice(0, 10) === day).length);
   const maxTasks = Math.max(1, ...dailyCounts);
@@ -2832,7 +2829,7 @@ function renderInsights(main) {
   const insightGrid=element('div','insights-grid');
   insightGrid.append(week);
 
-  const focusCard = card('compact-week-chart');
+  const focusCard = card('card compact-week-chart');
   focusCard.append(heading('Tiempo de concentración', 'Minutos registrados en cada día de esta semana.'));
   const dailyFocus = days.map(day => Math.round(weekSessions.filter(session => session.endedAt.slice(0, 10) === day).reduce((sum, session) => sum + Math.max(0, Number(session.durationSeconds) || 0), 0) / 60));
   const maxFocus = Math.max(1, ...dailyFocus);
@@ -2848,7 +2845,7 @@ function renderInsights(main) {
   });
   insightGrid.append(focusCard);
 
-  const distribution = card('compact-distribution');
+  const distribution = card('card compact-distribution');
   distribution.append(heading('Actividades de enfoque', 'Dónde se ha concentrado tu tiempo durante los últimos 30 días.'));
   const cutoff = shiftDate(today, -29);
   const recentSessions = validSessions.filter(session => session.endedAt.slice(0, 10) >= cutoff && session.endedAt.slice(0, 10) <= today);
@@ -2875,7 +2872,7 @@ function renderInsights(main) {
   insightGrid.append(distribution);
   main.append(insightGrid);
 
-  const overview = card('note-card');
+  const overview = card('card note-card');
   overview.append(element('strong', '', 'Panorama de tu organización'));
   const dueText = pendingDueSoon ? 'Tienes ' + pendingDueSoon + ' tarea(s) pendiente(s) con fecha límite en los próximos siete días.' : 'No hay tareas pendientes con fecha límite en los próximos siete días.';
   overview.append(element('p', 'muted', dueText));

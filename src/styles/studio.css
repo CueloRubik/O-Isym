@@ -246,3 +246,24 @@ html[data-scheme] .compact-studio.studio-immersive .workspace-main{padding:0!imp
 @media(max-height:650px){.compact-focus-rail{gap:6px;overflow:auto}.compact-focus-scenes .studio-scene-thumb{height:33px}.compact-focus-extra{margin-top:0}}
 @media(max-width:850px){html[data-scheme] .compact-studio .workspace-main{padding:11px 13px}html[data-scheme] .compact-studio .workspace-main .focus-panel{grid-template-columns:minmax(0,1fr) minmax(190px,34%)}html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-grid{grid-template-columns:minmax(0,1fr)}html[data-scheme] .compact-studio .workspace-main[data-view="today"] :is(.dashboard-main,.dashboard-side){overflow:visible}html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-grid{display:flex;flex-direction:column}}
 @media(max-width:720px){html[data-scheme] .compact-studio .workspace-shell{flex-direction:column}html[data-scheme] .compact-studio .workspace-shell .workspace-sidebar,html[data-scheme] .compact-studio .workspace-shell.is-sidebar-collapsed .workspace-sidebar{width:100%;height:auto;flex:0 0 auto;overflow:visible;padding:4px}html[data-scheme] .compact-studio .workspace{flex:1;min-height:0;height:auto}html[data-scheme] .compact-studio .workspace-main[data-view="focus"]{overflow:auto}html[data-scheme] .compact-studio .workspace-main .focus-panel{display:flex;min-height:auto}html[data-scheme] .compact-studio .workspace-main .studio-focus-stage{min-height:290px;height:290px}html[data-scheme] .compact-studio.studio-immersive .workspace-main .studio-focus-stage{height:100vh;min-height:0}}
+
+html[data-scheme] .compact-studio[data-compact-view="tasks"] .topbar-create,html[data-scheme] .compact-studio[data-compact-view="focus"] .topbar-create,html[data-scheme] .compact-studio[data-compact-view="planner"] .topbar-create,html[data-scheme] .compact-studio[data-compact-view="settings"] .topbar-create,html[data-scheme] .compact-studio[data-compact-view="insights"] .topbar-create{display:none}
+html[data-scheme] .compact-studio .workspace-main[data-view="tasks"]{overflow:hidden}
+html[data-scheme] .compact-studio .workspace-main[data-view="tasks"] .tasks-results-card{overflow:auto;min-height:0;flex:1;padding:0 6px 6px 0;scrollbar-width:thin}
+html[data-scheme] .compact-studio .workspace-main .task-content .compact-task-title strong{font-size:14px}
+html[data-scheme] .compact-studio .workspace-main .task-menu-choices .task-menu-choice{border:0;box-shadow:none;text-align:left;min-height:32px;padding:7px 9px}
+html[data-scheme] .compact-studio .workspace-main .compact-task-title:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+html[data-scheme] .compact-studio .workspace-main .studio-focus-stage>.button-group{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;width:auto;max-width:95%;margin:8px 0}
+.compact-focus-error{max-width:85%;color:white!important;text-align:center;background:#392c2de0;padding:8px 12px;border-radius:8px}
+html[data-scheme] .compact-studio .workspace-main .compact-week-chart .compact-column{min-height:0;padding:0;border:0;background:transparent;box-shadow:none}
+html[data-scheme] .compact-studio .workspace-main .compact-week-chart .compact-column .chart-track{width:100%;height:100%;min-height:0;align-self:stretch}
+html[data-scheme] .compact-studio .workspace-main .compact-week-chart .compact-column .chart-fill{width:100%;min-height:0}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-main>.today-task-card,html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-main>.today-agenda-card{background:transparent;box-shadow:none;border:0;border-bottom:1px solid var(--line);padding:0 0 9px}
+html[data-scheme] .compact-studio .workspace-main .task-list .task-row{background:transparent;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 3px}
+html[data-scheme] .compact-studio .workspace-main .task-list .task-row:last-child{border-bottom:0}
+html[data-scheme] .compact-studio .workspace-main .task-list .task-row:hover{background:var(--ui-hover)}
+html[data-scheme] .compact-studio .workspace-main .task-menu-choices,.compact-pop-body{position:fixed;max-width:calc(100vw - 16px)}
+html[data-scheme] .compact-studio .workspace-main .focus-panel .compact-focus-rail{min-width:0}
+html[data-scheme] .compact-studio .workspace-main .focus-panel .compact-focus-rail .focus-volume-value{font-size:11px}
+html[data-scheme] .compact-studio .workspace-main .focus-panel .compact-focus-rail .studio-scene-choice:focus-visible{outline:2px solid var(--accent)}
+@media(max-width:720px){html[data-scheme] .compact-studio .workspace-main .task-toolbar{flex-wrap:wrap}}

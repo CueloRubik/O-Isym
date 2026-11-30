@@ -13,3 +13,5 @@ Segunda revisión: iconos de navegación vectoriales redibujados, estilo bicolor
 ## Compact Studio v2
 
 Cambio estructural: navegación y barra superior fijas; desplazamiento localizado cuando el contenido excede el espacio. Tareas: título editable y menú contextual. Pizarrones: lienzo flexible y herramientas agrupadas. Focus: escena a la izquierda y ajustes básicos a la derecha; audio avanzado e historial emergentes. Estadísticas: gráficas semanales de columnas, métricas integradas. Cuatro paletas nuevas, con Papelería cálida y Noche tinta como valores iniciales para perfiles nuevos; no se sobrescriben colores personalizados existentes. Se preservan datos, acciones y compatibilidad con Electron 28. Validación visual en Catalina pendiente.
+
+Se amplió el entorno de pruebas del renderer para cargar Studio, se actualizaron las expectativas del tema inicial y se ajustó la posición de menús emergentes al espacio visible.

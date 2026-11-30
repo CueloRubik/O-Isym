@@ -334,7 +334,7 @@ test('appearance gallery previews full themes and immediately updates the worksp
   assert.notEqual(initialAccent,currentAccent);
   assert.equal(currentAccent,livePreviewAccent);
   assert.equal(r.app.state.profile.preferences.appearancePalette,'orchid');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'forest');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-paper');
   assert.match(r.query('.appearance-save-status').textContent,/Guardando/);
   assert.equal(await r.app.flushAppearanceChanges(),true);
   assert.equal(r.saved().profiles[0].preferences.appearancePalette,'orchid');
@@ -475,7 +475,7 @@ test('autosave persists color without any manual submit after a short idle inter
   const r=await renderer();t.after(r.dispose);
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
   r.click('[data-action="appearance-palette"][data-palette="citrus"]');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'forest');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-paper');
   await new Promise(resolve=>setTimeout(resolve,500));
   assert.equal(r.saved().profiles[0].preferences.appearancePalette,'citrus');
   assert.match(r.query('.appearance-save-status').textContent,/guardados/);
@@ -486,7 +486,7 @@ test('changing section flushes appearance changes instead of losing them on rere
   const r=await renderer();t.after(r.dispose);
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
   r.click('[data-action="appearance-palette"][data-palette="ocean"]');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'forest');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-paper');
   r.click('[data-action="settings-section"][data-section="planning"]');
   await settle(r);
   assert.equal(r.app.state.settingsSection,'planning');
@@ -547,7 +547,7 @@ test('closing the app flushes a pending appearance change before finishing the b
   const r=await renderer();t.after(r.dispose);
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
   r.click('[data-action="appearance-palette"][data-palette="aurora"]');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'forest');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-paper');
   assert.equal(await r.close(),true);
   assert.equal(r.saved().profiles[0].preferences.appearancePalette,'aurora');
   assert.deepEqual(r.errors,[]);
