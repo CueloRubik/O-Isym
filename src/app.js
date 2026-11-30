@@ -627,6 +627,7 @@ function buildShell() {
     });
     group.append(list); nav.append(group);
   };
+  addGroup('ISYM KIDS', [['kids-home','Mi día','navigation/today.png'],['kids-catalog','Explorar','navigation/activities.png'],['kids-brain','Brain Start','navigation/goals.png'],['kids-rewards','Mi colección','navigation/dashboard.png'],['kids-family','Familia','actions/profiles.png']]);
   addGroup('PLANIFICAR', [
     ['today', 'Hoy', 'navigation/today.png'],
     ['calendar', 'Calendario', 'navigation/calendar.png'],
@@ -688,6 +689,7 @@ function buildShell() {
 function updateShell() {
   const profileSelect = $('#profile-select');
   if (!profileSelect) return;
+  window.OIsymKids?.prepare(state,root);
   profileSelect.replaceChildren();
   state.snapshot.profiles.forEach(profile => {
     const option = element('option', '', profile.name);
@@ -695,6 +697,7 @@ function updateShell() {
     profileSelect.append(option);
   });
   profileSelect.value = state.profile.id;
+  profileSelect.disabled=window.OIsymKids?.active(state)===true;
   const profileBox = $('.profile-switcher');
   let avatar = $('.profile-avatar', profileBox);
   if (!avatar) { avatar = element('div', 'profile-avatar'); profileBox.insertBefore(avatar, profileSelect); }
@@ -709,7 +712,7 @@ function updateShell() {
   $('#topbar-date').textContent = dateLabel(localDate(), { weekday: 'short', day: 'numeric', month: 'long' });
   const viewNames = { today: 'Hoy', calendar: 'Calendario', tasks: 'Tareas',
     activities: 'Actividades', goals: 'Objetivos', planner: 'Pizarrones',
-    focus: 'Focus', insights: 'Estadísticas', profiles: 'Perfiles', settings: 'Ajustes' };
+    focus: 'Focus', insights: 'Estadísticas', profiles: 'Perfiles', settings: 'Ajustes', 'kids-home':'Mi día','kids-catalog':'Explorar','kids-brain':'Brain Start','kids-rewards':'Mi colección','kids-family':'Familia' };
   $('#topbar-view-name').textContent = viewNames[state.view] || 'Hoy';
   $('#topbar-inbox').textContent = getUnscheduledTasks(state.profile).length + ' sin programar';
   const shell = $('.workspace-shell');
@@ -733,8 +736,9 @@ function updateShell() {
     calendar: renderCalendar, planner: renderPlanner, focus: renderFocus,
     goals: renderGoals, insights: renderInsights, settings: renderSettings, profiles: renderProfiles
   };
-  (renderers[state.view] || renderToday)(main);
-  if (state.showTaskForm || state.editingTaskId) renderSharedTaskDialog(main);
+  if(window.OIsymKids?.active(state))window.OIsymKids.render(main,{state,save,updateShell,showToast,createTask,localDate,iconImage});
+  else (renderers[state.view] || renderToday)(main);
+  if (!window.OIsymKids?.active(state)&&(state.showTaskForm || state.editingTaskId)) renderSharedTaskDialog(main);
   window.OIsymStudio?.sync(main, state.profile.id);
 }
 
@@ -2888,6 +2892,7 @@ function renderSettings(main) {
     const preview=element('div','profile-avatar profile-avatar-preview','');preview.setAttribute('aria-hidden','true');
     previewRow.append(preview,element('span','muted','Vista previa del perfil'));form.append(previewRow);updateProfilePreview(form);
     form.append(button('Elegir ambiente','open-appearance','button secondary'));
+    form.append(button('Abrir Isym Kids','enable-kids','button secondary'));
     form.append(field('Movimiento de la interfaz',select('motionEnabled',[
       {value:'true',label:'Activado — transiciones sutiles'},
       {value:'false',label:'Reducido — menos movimiento'}
@@ -3386,6 +3391,8 @@ root.addEventListener('click', async event => {
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const action = target.dataset.action;
+  if(window.OIsymKids?.active(state)&&!(action==='toggle-sidebar'||action==='navigate'&&String(target.dataset.view).startsWith('kids-')))return;
+  if(action==='enable-kids'){const prior=cloneActiveProfile();state.profile.kids={...window.OIsymKidsCore.normalize(state.profile.kids),enabled:true};if(!await save()){restoreActiveProfile(prior);return;}window.OIsymKids.enter(state);updateShell();return;}
   if (state.focusFinishing && ['focus-start', 'focus-break', 'focus-toggle', 'focus-stop', 'focus-reset', 'focus-retry-save'].includes(action)) return;
   const id = target.dataset.id;
   if (/^ideas-(note|activity)-(create|duplicate|delete|color)$/.test(action) && state.ideaViewportSaveTimer && !await flushIdeaChanges()) return;
@@ -4294,7 +4301,7 @@ document.addEventListener('keydown', event => {
     }
     return;
   }
-  if (!state.profile || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!state.profile || window.OIsymKids?.active(state) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   const target = event.target;
   if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
   const key = event.key.toLowerCase();
@@ -4448,6 +4455,7 @@ root.addEventListener('change', async event => {
   if (event.target.closest('[data-profile-modal]')) event.target.closest('[data-profile-modal]').dataset.dirty='true';
   if ((event.target.name === 'avatarId' || event.target.name === 'color') && (event.target.closest('[data-profile-modal]') || event.target.closest('form[data-form="profile-settings"]'))) updateProfilePreview(event.target.closest('form'));
   if (event.target.id === 'profile-select') {
+    if(window.OIsymKids?.active(state)){event.target.value=state.profile.id;return;}
     const profileId = event.target.value;
     if (!await flushAppearanceChanges()) { event.target.value=state.profile.id; return; }
     if (!await flushIdeaChanges()) { event.target.value = state.profile.id; return; }
@@ -4559,6 +4567,7 @@ async function initializeApp(snapshot) {
 
 function openTaskFromReminder(reminder) {
   if (!state.profile) { state.pendingTaskReminder = reminder; return; }
+  if(window.OIsymKids?.active(state)){state.view='kids-home';updateShell();return;}
   const task = reminder && taskById(reminder.taskId);
   // A reminder whose task was deleted must open the original calendar day,
   // never the unrelated Ideas/Pizarrones section.

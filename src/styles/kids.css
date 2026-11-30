@@ -1,0 +1,88 @@
+
+/* Isym Kids: colorful, calm, independently arranged, no daily pressure. */
+html[data-scheme] #app[data-kids="true"] .navigation-group[hidden]{display:none!important}
+html[data-scheme] #app[data-kids="false"] .navigation-group[hidden]{display:none!important}
+html[data-scheme] #app[data-kids="true"] .workspace-sidebar .profile-add,html[data-scheme] #app[data-kids="true"] .topbar-actions,html[data-scheme] #app[data-kids="true"] .sidebar-note{display:none!important}
+html[data-scheme] #app[data-kids="true"] .profile-switcher select{opacity:1;cursor:default;color:var(--text)}
+html[data-scheme] #app[data-kids="true"] .workspace-sidebar .navigation-group-label{display:none}
+html[data-scheme] #app[data-kids="true"] .workspace-sidebar .nav-item{min-height:52px;font-size:15px;gap:11px}
+html[data-scheme] #app[data-kids="true"] .workspace-sidebar .nav-icon-image{width:30px;height:30px;flex-basis:30px}
+html[data-scheme] #app[data-kids="true"] .workspace-sidebar{background:linear-gradient(145deg,var(--ui-sidebar),var(--studio-highlight-b));width:185px;flex-basis:185px}
+html[data-scheme] #app[data-kids="true"] .workspace-shell.is-sidebar-collapsed .workspace-sidebar{width:65px;flex-basis:65px}
+html[data-scheme] #app[data-kids="true"] .workspace-main{padding:17px 22px;gap:13px;overflow:hidden}
+#app[data-kids="false"] .kids-main{display:flex}
+#app[data-kids="true"] .kids-main{--kids-ink:var(--text);--kids-secondary:var(--muted);--kids-panel:var(--surface);--kids-line:var(--studio-edge);--kids-focus:var(--accent);font-size:14px;display:flex;flex-direction:column;min-height:0}
+.kids-heading h1{font-size:26px!important;letter-spacing:-.04em;margin:0 0 4px!important}.kids-heading p,.kids-muted{color:var(--kids-secondary);margin:0;line-height:1.45;font-size:12px}
+.kids-heading{flex:none}.kids-kicker{font-size:10px;font-weight:750;letter-spacing:.09em;color:inherit}
+.kids-hero{display:flex;position:relative;min-height:144px;flex:none;align-items:center;overflow:hidden;border-radius:22px;padding:20px 23px;background:linear-gradient(120deg,#fce6d1,#efb5bc 63%,#b9a6e9);color:#493244;box-shadow:0 10px 23px #94647a22}
+.kids-hero[data-art="garden"]{background:linear-gradient(120deg,#ecf5d9,#a6dfbe,#a4d9e9);color:#234e43}
+.kids-hero[data-art="comet"]{background:linear-gradient(120deg,#eae2fa,#b8b5eb,#d6b8ef);color:#423565}
+.kids-hero[data-art="ocean"]{background:linear-gradient(120deg,#e1f6fb,#9dd9ed,#b4b9ee);color:#243c66}
+.kids-hero-copy{z-index:1;position:relative;max-width:65%;display:flex;flex-direction:column;gap:5px}
+.kids-hero-copy h1{font-size:clamp(25px,3vw,39px)!important;font-weight:800;line-height:1.12!important;margin:0!important}
+.kids-hero-copy p{font-size:13px;margin:0;line-height:1.45}
+.kids-hero-art{position:relative;overflow:hidden;min-width:0;background:linear-gradient(125deg,#f5c697,#dca4cf 55%,#b0a9ed);border-radius:14px}
+.kids-hero-art[data-art="garden"]{background:linear-gradient(130deg,#b8e7a5,#7ecdb7,#92bce7)}
+.kids-hero-art[data-art="comet"]{background:linear-gradient(130deg,#b9a8ec,#827ed4,#d2a6e3)}
+.kids-hero-art[data-art="ocean"]{background:linear-gradient(130deg,#a5ddec,#71aee0,#aaa4e5)}
+.kids-hero>.kids-hero-art{position:absolute;right:0;top:0;bottom:0;width:40%;background:none;border-radius:0}
+.kids-hero-art svg{width:100%;height:100%;display:block}
+.kids-home-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,28%);gap:17px;flex:1;min-height:0}
+.kids-day{min-height:0;display:flex;flex-direction:column;gap:10px;padding:5px 0}
+.kids-section-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.kids-section-top h2,.kids-side h2{margin:0;font-size:17px!important}
+.kids-progress{height:8px;background:var(--studio-field);border-radius:10px;overflow:hidden;flex:none}.kids-progress span{height:100%;display:block;background:linear-gradient(90deg,#5cb49c,#9cc5e8);border-radius:10px;transition:width .25s ease}
+.kids-task-list{min-height:0;flex:1;overflow:auto;padding:0 5px 5px 0;display:flex;flex-direction:column;gap:6px}
+.kids-task{display:flex;gap:9px;align-items:center;padding:10px;background:var(--kids-panel);border:1px solid transparent;border-radius:13px;box-shadow:0 3px 10px #544b7410}
+.kids-task.is-done{opacity:.78}.kids-task.is-done .kids-task-copy strong{text-decoration:line-through;text-decoration-color:var(--kids-secondary)}
+.kids-task-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.kids-task-copy strong{font-size:14px;overflow-wrap:anywhere}.kids-task-copy small,.kids-activity-copy small{font-size:11px;color:var(--kids-secondary)}
+.kids-task-check{border:2px solid var(--kids-focus);background:transparent;color:var(--kids-focus);width:25px;height:25px;flex:0 0 25px;border-radius:8px;display:grid;place-items:center;cursor:pointer;padding:2px;transition:background .2s,transform .2s}
+.kids-task-check[aria-pressed=true]{background:var(--kids-focus);color:var(--ui-accent-text)}.kids-task-check:active{transform:scale(.9)}
+.kids-task-check svg{width:18px;height:18px}
+.kids-icon{width:19px;height:19px;flex:none}.kids-category-art{width:49px;height:49px;flex:0 0 49px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,var(--surface),var(--item-color));box-shadow:inset 0 1px #ffffff55;color:#fff;text-shadow:0 1px #0002}
+.kids-category-icon{width:28px;height:28px;stroke-width:1.8;filter:drop-shadow(0 1px 1px #0003)}.kids-task .kids-category-art{width:32px;height:32px;flex-basis:32px;border-radius:9px}.kids-task .kids-category-icon{width:20px;height:20px}
+.kids-side{min-height:0;display:flex;flex-direction:column;gap:9px;overflow:auto}
+.kids-highlight{padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:5px;color:#304b53;box-shadow:0 4px 14px #41485e10}
+.kids-highlight p,.kids-highlight small{margin:0;line-height:1.4;font-size:12px}
+.kids-progress-card{background:linear-gradient(125deg,#d8f0e3,#d1e4f9)}.kids-coin-card{background:linear-gradient(125deg,#fff2c6,#f4d1af);color:#65482d}.kids-brain-card{background:linear-gradient(125deg,#e7defa,#e9cde1);color:#4a375f}
+.kids-big{font-size:26px;font-weight:800;letter-spacing:-.04em}
+.kids-button,.kids-primary,.kids-small-button,.kids-icon-button,.kids-category-chip,.kids-answer-option{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:10px;min-height:36px;padding:8px 12px;font:inherit;font-size:12px;font-weight:650;background:var(--studio-field);color:var(--kids-ink);cursor:pointer;transition:transform .16s,box-shadow .16s}
+.kids-primary{background:linear-gradient(135deg,var(--kids-focus),var(--studio-primary-end));color:var(--ui-accent-text);box-shadow:0 4px 9px #4e3b6b22}
+.kids-highlight .kids-button{background:#ffffff9c;color:inherit;align-self:flex-start}
+.kids-small-button{min-height:29px;padding:5px 8px;font-size:11px}.kids-icon-button{width:32px;height:32px;min-height:32px;padding:4px}
+.kids-button:hover,.kids-primary:hover,.kids-icon-button:hover,.kids-answer-option:hover{transform:translateY(-1px);box-shadow:0 3px 10px #4037571a}
+.kids-main button:disabled{opacity:.48;cursor:default;transform:none;box-shadow:none}.kids-main button:focus-visible,.kids-main input:focus-visible,.kids-main select:focus-visible,.kids-main summary:focus-visible{outline:2px solid var(--kids-focus);outline-offset:2px}
+.kids-empty{padding:25px 15px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--kids-secondary);grid-column:1/-1}
+.kids-empty p{margin:0;font-size:12px}.kids-empty-icon{width:48px;height:48px;color:var(--kids-focus)}
+.kids-catalog-controls{display:flex;flex-direction:column;gap:9px;flex:none}.kids-search-wrap{display:flex;align-items:center;gap:9px;background:var(--kids-panel);border-radius:12px;padding:0 11px;color:var(--kids-secondary);border:1px solid var(--kids-line)}
+.kids-search{width:100%;background:transparent;color:var(--kids-ink);border:0;min-height:40px;font:inherit;outline:none}
+.kids-categories{display:flex;gap:5px;flex-wrap:wrap}.kids-category-chip{min-height:29px;padding:5px 10px;font-size:11px}.kids-category-chip[aria-pressed=true]{background:var(--kids-focus);color:var(--ui-accent-text)}
+.kids-catalog-grid{min-height:0;flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:9px;padding:3px 5px 5px 0}
+.kids-activity{display:flex;align-items:center;gap:8px;background:var(--kids-panel);border-radius:15px;padding:11px 9px;min-width:0;box-shadow:0 3px 12px #463b6512}
+.kids-activity-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.kids-activity-copy strong{font-size:13px;overflow-wrap:anywhere;line-height:1.25}
+.kids-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;font-size:11px;color:var(--kids-secondary)}
+.kids-brain-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,30%);gap:18px;min-height:0;flex:1;overflow:auto}
+.kids-brain-question{background:var(--kids-panel);padding:25px;border-radius:20px;display:flex;flex-direction:column;gap:15px;align-self:start;box-shadow:var(--studio-panel-shadow)}
+.kids-brain-question h2{font-size:24px!important;line-height:1.3;margin:0}
+.kids-answer{display:flex;flex-direction:column;gap:9px}.kids-answer-option{justify-content:flex-start;min-height:42px;font-size:15px;text-align:left}
+.kids-feedback{min-height:20px;margin:0;color:var(--kids-secondary);font-size:13px;line-height:1.45}.kids-feedback[data-correct=true]{color:var(--accent-dark);font-weight:650}
+.kids-hint{padding:9px;background:var(--studio-highlight-b);border-radius:9px;margin:0}
+.kids-brain-controls,.kids-order-pool,.kids-order-sequence{display:flex;gap:6px;flex-wrap:wrap}.kids-order-sequence{min-height:42px;border:1px dashed var(--kids-line);padding:5px;border-radius:9px}
+.kids-match-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.kids-brain-art{background:linear-gradient(145deg,var(--studio-highlight),var(--studio-highlight-b));border-radius:19px;padding:14px;align-self:start}.kids-brain-art .kids-hero-art{height:145px}.kids-brain-art p{font-size:12px;line-height:1.45}
+.kids-reward-summary{display:flex;align-items:center;gap:18px;padding:15px 20px;border-radius:17px;background:linear-gradient(125deg,#fff2c6,#f4d1af);color:#65482d;flex:none}.kids-reward-summary p{flex:1;font-size:12px;line-height:1.45;margin:0}
+.kids-reward-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-height:0;overflow:auto;align-content:start;padding:3px 3px 8px}
+.kids-reward{background:var(--kids-panel);border-radius:15px;padding:9px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--studio-panel-shadow)}
+.kids-reward .kids-hero-art{height:115px}.kids-reward h2{font-size:15px!important;margin:0}.kids-reward p{font-size:12px;margin:0;color:var(--kids-secondary)}.kids-reward .kids-primary{margin-top:auto}
+.kids-family-lock{align-self:center;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(380px,100%);padding:22px;background:var(--kids-panel);border-radius:19px;text-align:center;box-shadow:var(--studio-panel-shadow)}
+.kids-family-lock h2,.kids-family-lock p{margin:0}.kids-family-lock .kids-form-field{width:100%;text-align:left}
+.kids-family-columns{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1;min-height:0;overflow:auto;padding:0 5px 10px 0}
+.kids-family-pane{display:flex;flex-direction:column;gap:8px;min-width:0}.kids-family-pane h2,.kids-family-pane h3{margin:7px 0 3px}.kids-family-pane h3{font-size:14px}
+.kids-form-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;min-width:0}.kids-field{background:var(--kids-panel);border:1px solid var(--kids-line);border-radius:10px;color:var(--kids-ink);padding:8px 10px;min-height:36px;font:inherit;width:100%;min-width:0}
+.kids-note{background:var(--studio-highlight-b);border-radius:10px;padding:10px;font-size:12px;line-height:1.4;margin:0}
+.kids-toggle-row{display:flex;justify-content:space-between;align-items:center;padding:5px 2px;border-bottom:1px solid var(--kids-line);gap:10px;font-size:12px}.kids-toggle-row input{accent-color:var(--kids-focus);width:19px;height:19px}
+.kids-family-list{display:flex;flex-direction:column;gap:4px}.kids-family-item{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:12px;padding:4px 0;border-bottom:1px solid var(--kids-line)}.kids-family-item span{overflow-wrap:anywhere}
+.kids-exercise-editor{padding:12px;background:var(--kids-panel);border-radius:12px}.kids-exercise-editor summary{cursor:pointer;font-weight:650}.kids-exercise-editor[open]{display:flex;flex-direction:column;gap:8px}.kids-exercise-editor[open]>.kids-form-field{margin-top:8px}
+.kids-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1020px){.kids-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kids-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:790px){.kids-home-layout,.kids-brain-layout,.kids-family-columns{grid-template-columns:1fr}.kids-home-layout{overflow:auto}.kids-day{min-height:260px}.kids-side{overflow:visible}.kids-hero{min-height:125px}.kids-hero-copy{max-width:75%}}
+@media(max-width:600px){html[data-scheme] #app[data-kids="true"] .workspace-main{padding:10px 12px}.kids-catalog-grid{grid-template-columns:1fr}.kids-reward-summary{flex-direction:column;align-items:flex-start;gap:5px}.kids-reward-grid{grid-template-columns:1fr 1fr}.kids-hero>.kids-hero-art{opacity:.65}.kids-hero-copy{max-width:85%}}
+@media(prefers-reduced-motion:reduce){.kids-main *{transition:none!important;animation:none!important}}.reduce-motion .kids-main *{transition:none!important;animation:none!important}

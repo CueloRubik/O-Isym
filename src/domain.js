@@ -1,7 +1,7 @@
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.OIsymDomain = factory();
-})(typeof globalThis !== 'undefined' ? globalThis : window, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./kids-core'));
+  else root.OIsymDomain = factory(root.OIsymKidsCore);
+})(typeof globalThis !== 'undefined' ? globalThis : window, function (Kids) {
 const SCHEMA_VERSION = 1;
 const AUTONOMY_MODES = ['manual', 'suggested', 'hybrid', 'automatic'];
 const AVATAR_IDS = ['initials', 'leaf', 'book', 'compass', 'spark', 'wave', ...Array.from({ length: 18 }, (_, index) => 'profile-' + (index + 1))];
@@ -130,7 +130,8 @@ function createProfile(name, color = '#27856b', age = null) {
     goals: [],
     focusSessions: [],
     activeFocus: null,
-    legacyImportedAt: null
+    legacyImportedAt: null,
+    kids: Kids.normalize(null)
   };
 }
 
@@ -186,6 +187,7 @@ function normalizeProfile(profile) {
       ageBand: getAgeBand(value.age),
       motionEnabled: preferences.motionEnabled !== false
     },
+    kids: Kids.normalize(value.kids),
     activities: Array.isArray(value.activities) ? value.activities : [],
     ideaBoards: normalizeIdeaBoards(value.ideaBoards),
     dayTemplates: Array.isArray(value.dayTemplates) ? value.dayTemplates : [],
