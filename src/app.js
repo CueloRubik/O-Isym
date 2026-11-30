@@ -638,7 +638,7 @@ function buildShell() {
   sidebar.setAttribute('aria-label', 'Menú de O-Isym');
 
   const brand = element('div', 'brand workspace-brand');
-  const mark=element('div','brand-mark');mark.append(iconImage('app.png','','brand-logo'));brand.append(mark);
+  const mark=element('div','brand-mark'),logo=element('img','brand-logo');logo.src='assets/icons/app.png';logo.alt='';mark.append(logo);brand.append(mark);
   const brandCopy = element('div', 'brand-copy');
   brandCopy.append(element('strong', '', 'O-Isym'), element('span', '', 'Tu espacio de organización'));
   brand.append(brandCopy);
@@ -4320,7 +4320,7 @@ root.addEventListener('click', async event => {
   }
 });
 
-document.addEventListener('keydown', event => {
+document.addEventListener('keydown', async event => {
   if (state.view === 'planner' && state.plannerSection === 'board' && !document.querySelector('dialog[open]') && (event.metaKey || event.ctrlKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())) {
     event.preventDefault(); event.stopPropagation();
     if (!event.repeat) restoreIdeaBoardHistory(event.key.toLowerCase() === 'y' || event.shiftKey ? 'redo' : 'undo');
