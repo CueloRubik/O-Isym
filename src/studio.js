@@ -97,8 +97,6 @@ function enhanceControls(main){
    const sync=()=>{current.textContent=select.selectedOptions[0]?.textContent||'Seleccionar';trigger.setAttribute('aria-label',name+': '+current.textContent);for(const [o,b] of choices)b.setAttribute('aria-pressed',String(o.selected));menu.classList.toggle('curated-select-disabled',select.disabled);trigger.tabIndex=select.disabled?-1:0;};sync();
    trigger.addEventListener('click',e=>{if(select.disabled)e.preventDefault();});select.addEventListener('change',sync);select.classList.add('curated-hidden-select');select.setAttribute('aria-hidden','true');select.tabIndex=-1;field.append(menu);continue;
   }
-  const opts=[...select.options];if(opts.length!==2||!opts.every(x=>['true','false'].includes(x.value)))continue;
-  const field=select.closest('.field');if(!field)continue;
   const toggle=node('button','curated-switch');toggle.type='button';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',field.querySelector('.field-label')?.textContent||select.name);
   const track=node('span','curated-switch-track');track.append(node('span','curated-switch-knob'));toggle.append(track);
   const sync=()=>{toggle.setAttribute('aria-checked',String(select.value==='true'));toggle.disabled=select.disabled;};sync();
