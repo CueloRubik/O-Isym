@@ -93,19 +93,10 @@ async function swipe(page,x,y,endY){
    for(const section of ['profile','appearance','planning','notifications','focus','data','shortcuts']){
     await page.locator('.settings-navigation [data-section="'+section+'"]').tap();await page.waitForTimeout(100);await check('settings-'+section);
     if(section==='appearance'){
-     await tab('colors');await check('appearance-colors');
-     const trigger=page.locator('input[name="appearance-accent"] + .mobile-color-trigger');
-     await trigger.tap();await page.waitForSelector('.mobile-color-dialog');
-     await page.getByRole('textbox',{name:'Color hexadecimal'}).fill('#5469de');
-     await check('color-picker');
-     await page.getByRole('button',{name:'Aplicar color',exact:true}).tap();
-     await page.waitForSelector('.mobile-color-dialog',{state:'detached'});
-     assert.equal(await page.locator('input[name="appearance-accent"]').inputValue(),'#5469de');
-     assert.equal(await page.evaluate(()=>window.mobileTestApp.state.profile.preferences.appearanceColorsByMode.light.accent),'#5469de');
-     await trigger.tap();await page.getByRole('textbox',{name:'Color hexadecimal'}).fill('#ff0000');
-     await page.getByRole('button',{name:'Cancelar',exact:true}).tap();
-     assert.equal(await page.locator('input[name="appearance-accent"]').inputValue(),'#5469de');
-     await tab('style');await check('appearance-style');
+     assert.equal(await page.locator('.curated-theme-card').count(),6);
+     await page.locator('[data-palette="ocean"]').tap();await check('curated-themes');
+     assert.equal(await page.locator('[name="appearance-accent"]').count(),0);
+
     }
     await page.locator('.mobile-back-button').tap();
    }

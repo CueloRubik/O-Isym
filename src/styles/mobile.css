@@ -375,3 +375,56 @@ html.oisym-android .welcome-card > p,html.oisym-android .welcome-card .eyebrow {
 html.oisym-android .ideas-canvas-world :is(.ideas-note-title,.ideas-activity-title,.ideas-note-icon-button,.ideas-note-label) { color:var(--mobile-note-ink,#172735); }
 html.oisym-android .ideas-canvas-world :is(.ideas-note-editor,.ideas-activity-description,.ideas-activity-fields .input) { background:rgba(255,255,255,.9); color:#172735; }
 html.oisym-android .ideas-canvas-world :is(.ideas-note-editor,.ideas-activity-description,.ideas-activity-fields .input)::placeholder { color:#546172; opacity:1; }
+
+/* Curated Studio phone layout */
+html.oisym-android[data-scheme] #app.compact-studio{height:var(--mobile-viewport-height,100dvh)}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-shell{height:100%;flex-direction:column}
+html.oisym-android[data-scheme] #app.compact-studio .workspace{height:auto;min-height:0;flex:1;max-width:900px}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-topbar{height:auto;min-height:58px;flex:0 0 auto;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main{padding:12px 14px 18px;gap:12px;overflow-y:auto;overflow-x:hidden;min-height:0}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-sidebar,html.oisym-android[data-scheme] #app.compact-studio .workspace-shell.is-sidebar-collapsed .workspace-sidebar{position:fixed;width:min(360px,92vw);height:100%;padding:16px;overflow:auto}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-sidebar .nav-item{min-height:50px}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-sidebar .navigation-group-items{display:grid}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-sidebar .profile-switcher select{display:block}
+html.oisym-android[data-scheme] #app.compact-studio .mobile-navigation{flex:none;background:var(--surface);box-shadow:0 -5px 20px #26234312}
+html.oisym-android[data-scheme] #app.compact-studio .mobile-navigation>button{min-width:0;min-height:48px;padding:5px 2px;border-radius:12px}
+html.oisym-android[data-scheme] #app.compact-studio .mobile-navigation>button.active{background:linear-gradient(120deg,var(--studio-highlight),var(--studio-highlight-b))}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .task-toolbar{flex-wrap:wrap;gap:7px}
+html.oisym-android[data-scheme] #app.compact-studio .task-toolbar .search-field{flex:1 1 100%}
+html.oisym-android[data-scheme] #app.compact-studio .task-toolbar select{flex:1}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .tasks-results-card{overflow:visible;flex:none}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .focus-panel{display:flex;flex:none;gap:10px;padding:0;border:0;background:transparent;min-height:0}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .studio-focus-stage{width:100%;min-height:220px;height:clamp(220px,35vh,330px);padding:16px 5px;border-radius:18px}
+html.oisym-android[data-scheme] #app.compact-studio .studio-focus-stage .focus-clock{width:auto;height:auto;flex:none;border:0;background:none;color:white;font-size:clamp(56px,17vw,92px);line-height:1}
+html.oisym-android[data-scheme] #app.compact-studio .studio-focus-stage .button-group{margin:0;gap:5px}
+html.oisym-android[data-scheme] #app.compact-studio .studio-focus-stage .button{width:auto;min-height:44px;padding:7px 10px;font-size:12px}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .mobile-focus-timer{padding:0;gap:7px}
+.mobile-scene-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}
+.mobile-scene-choice{min-height:49px;border:2px solid transparent;border-radius:9px;background-position:center;background-size:cover;color:white;font-size:10px;font-weight:650}
+.mobile-scene-choice[aria-pressed=true]{border-color:var(--accent)}
+html.oisym-android[data-scheme] #app.compact-studio .settings-layout,html.oisym-android[data-scheme] #app.compact-studio .profiles-layout{display:flex;flex-direction:column;gap:12px}
+html.oisym-android[data-scheme] #app.compact-studio .settings-panel{overflow:visible}
+html.oisym-android[data-scheme] #app.compact-studio .settings-form:not(.appearance-form){grid-template-columns:1fr}
+html.oisym-android[data-scheme] #app.compact-studio .curated-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+html.oisym-android[data-scheme] #app.compact-studio .curated-theme-scene{height:75px}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main.mobile-board-workspace{overflow:hidden;padding:7px 10px;gap:5px}
+html.oisym-android[data-scheme] #app.compact-studio .mobile-board-workspace .ideas-canvas-viewport{flex:1;min-height:0}
+html.oisym-android[data-scheme] #app[data-kids="true"] .workspace-main{overflow:auto;padding:10px 12px}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-home-layout,html.oisym-android[data-scheme] #app[data-kids="true"] .kids-focus-layout{display:flex;flex-direction:column;overflow:visible;flex:none}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-day{min-height:180px}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-task-list,html.oisym-android[data-scheme] #app[data-kids="true"] .kids-focus-rail{overflow:visible}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-week{grid-column:1/-1}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-hero{min-height:112px;padding:13px}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-focus-stage{min-height:245px;height:clamp(245px,37vh,340px)}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-focus-scenes{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-focus-thumb{height:43px}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-catalog-grid{overflow:visible;flex:none;grid-template-columns:1fr}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-reward-grid,html.oisym-android[data-scheme] #app[data-kids="true"] .kids-family-columns{overflow:visible;flex:none}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-header-stats{gap:3px}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-header-stats .kids-counter{padding:3px 5px;font-size:14px}
+html.oisym-android[data-scheme] #app[data-kids="true"] .kids-header-stats .kids-symbol{width:20px;height:20px}
+html.oisym-android[data-scheme] #app.kids-focus-full .mobile-navigation{display:none}
+html.oisym-android[data-scheme] #app.kids-focus-full .kids-focus-layout{flex:1}
+html.oisym-android[data-scheme] #app.kids-focus-full .kids-focus-stage{height:100%;flex:1}
+html.oisym-android[data-scheme] #app.kids-focus-full .kids-focus-rail{display:none!important}

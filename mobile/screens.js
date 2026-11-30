@@ -70,7 +70,7 @@
   const panel=main.querySelector('.focus-panel');if(!panel)return;
   const music=panel.querySelector('.focus-music-settings'),alarm=panel.querySelector('.focus-alarm-settings');
   const task=panel.querySelector('#focus-task')?.closest('.field'),activity=panel.querySelector('#focus-activity')?.closest('.field'),hint=panel.querySelector('.focus-hint');
-  const stats=main.querySelector('.focus-stats'),history=main.querySelector('.focus-history-card');
+  const stats=main.querySelector('.focus-stats'),history=main.querySelector('.compact-focus-history,.focus-history-card');
   const timer=node('div','mobile-focus-timer');
   const extras=panel.querySelector('.focus-settings-heading');if(extras)extras.remove();
   const link=node('div','mobile-focus-link-fields');[task,activity,hint].filter(Boolean).forEach(el=>link.append(el));
@@ -78,6 +78,7 @@
   const chooseTask=action('Tarea y actividad',()=>sheet('Vincular la sesión',link),'mobile-focus-link-button');chooseTask.prepend(icon('navigation/tasks.png'));
   for(const child of [...panel.children])if(child!==music&&child!==alarm&&!child.classList.contains('focus-settings-heading'))timer.append(child);
   timer.append(chooseTask,linkHome);
+  const stage=timer.querySelector('.studio-focus-stage');if(stage){const options=node('div','mobile-scene-options');const scenes=[['Bosque','desk.svg'],['Noche','night.svg'],['Paisaje','adams.jpg'],['Naturaleza','holowaychuk.jpg']];let selected=memory.get('focus-scene')||'desk.svg';function apply(){stage.style.backgroundImage='linear-gradient(150deg,#101b2560,#101b2599),url("assets/studio/'+selected+'")';for(const el of options.children)el.setAttribute('aria-pressed',String(el.dataset.scene===selected));}for(const [label,file] of scenes){const b=action(label,()=>{selected=file;memory.set('focus-scene',file);apply();},'mobile-scene-choice');b.dataset.scene=file;b.style.backgroundImage='linear-gradient(#0002,#0008),url("assets/studio/'+file+'")';options.append(b);}apply();timer.append(options);}
   panel.replaceChildren();
   const sound=node('div','mobile-focus-sound');panes(sound,[{key:'music',label:'Música',nodes:[music]},{key:'alarm',label:'Alarma',nodes:[alarm]}],'focus-sound');
   panes(panel,[{key:'timer',label:'Reloj',nodes:[timer]},{key:'sound',label:'Sonido',nodes:[sound]},{key:'history',label:'Historial',nodes:[stats,history]}],'focus');
@@ -126,7 +127,7 @@
   panel.prepend(back);
   const iconPaths={profile:'actions/profiles.png',appearance:'interface/settings.png',planning:'navigation/calendar.png',notifications:'notifications/task-reminder.png',focus:'focus/timer.png',data:'actions/export.png',shortcuts:'interface/search.png',profiles:'actions/profiles.png'};
   nav.querySelectorAll('.settings-nav-item').forEach(button=>{
-   button.prepend(icon(iconPaths[button.dataset.section]||'interface/settings.png'));
+   if(!button.querySelector('.settings-item-icon'))button.prepend(icon(iconPaths[button.dataset.section]||'interface/settings.png'));
    button.append(node('span','mobile-chevron','›'));
    button.addEventListener('click',()=>{settingsOpen=true;});
   });

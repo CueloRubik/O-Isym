@@ -99,21 +99,7 @@ test('Focus keeps timer, sound and history separate without removing form contro
  assert.equal(r.query('[data-mobile-panel="sound"]').hidden,false);
  assert.deepEqual(r.errors,[]);
 });
-test('the custom color picker applies an exact color and persists it, while Cancel leaves the source unchanged',async t=>{
- const r=await mobile({startInBoard:false});t.after(r.dispose);
- r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();await r.wait();
- const source=r.query('input[name="appearance-accent"]'),trigger=source.nextElementSibling;
- trigger.click();await r.wait();
- let hex=r.query('[name="mobile-color-hex"]');assert.ok(hex);
- hex.value='#156af3';hex.dispatchEvent(new r.w.Event('input',{bubbles:true}));
- r.query('.mobile-color-actions .primary').click();await r.wait();await r.app.flushAppearanceChanges();await r.wait();
- assert.equal(source.value,'#156af3');
- assert.equal(r.saved().profiles[0].preferences.appearanceColorsByMode.light.accent,'#156af3');
- trigger.click();await r.wait();hex=r.query('[name="mobile-color-hex"]');hex.value='#ff0000';hex.dispatchEvent(new r.w.Event('input',{bubbles:true}));
- r.query('.mobile-color-actions .secondary').click();await r.wait();
- assert.equal(source.value,'#156af3');assert.equal(r.query('.mobile-color-dialog'),null);
- assert.deepEqual(r.errors,[]);
-});
+test('curated themes replace free interface colors on phones',async t=>{const r=await mobile({startInBoard:false});t.after(r.dispose);r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();await r.wait();assert.equal(r.query('[name="appearance-accent"]'),null);assert.equal(r.w.document.querySelectorAll('.curated-theme-card').length,6);r.click('[data-palette="ocean"]');await r.app.flushAppearanceChanges();assert.equal(r.saved().profiles[0].preferences.appearancePalettes.light,'ocean');assert.deepEqual(r.errors,[]);});
 test('invalid color text cannot replace a saved custom color',async t=>{
  const r=await mobile({startInBoard:false});t.after(r.dispose);
  const promise=r.w.OIsymColorPicker.choose({value:'#27856b',label:'Prueba'});
@@ -122,10 +108,4 @@ test('invalid color text cannot replace a saved custom color',async t=>{
  assert.ok(r.query('.mobile-color-dialog'));assert.match(r.query('.mobile-color-error').textContent,/HEX/);
  r.query('.mobile-color-actions .secondary').click();assert.equal(await promise,null);
 });
-test('switching palettes refreshes unchecked color fields without overwriting explicit custom colors',async t=>{
- const r=await mobile({startInBoard:false});t.after(r.dispose);
- r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();await r.wait();
- r.click('[data-palette="ocean"]');await r.wait();
- assert.equal(r.query('[name="appearance-accent"]').value,'#236da8');
- assert.deepEqual(r.errors,[]);
-});
+test('Kids mobile navigation switches to child destinations and retains protected family access',async t=>{const r=await mobile({startInBoard:false});t.after(r.dispose);r.app.state.profile.age=8;r.app.updateShell();await r.wait();assert.ok(r.query('.mobile-navigation [data-view="kids-home"]'));assert.equal(r.query('.mobile-navigation [data-view="today"]'),null);r.click('.mobile-navigation [data-view="kids-focus"]');await r.wait();assert.ok(r.query('.kids-focus-layout'));assert.equal(r.query('#profile-select').disabled,true);assert.deepEqual(r.errors,[]);});
