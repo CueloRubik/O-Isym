@@ -1,0 +1,9 @@
+# Studio — Mac Intel
+
+Primera revisión de navegación, inicio, listas y Focus. El modo inmersivo reutiliza el reloj y audio existentes. Escape sale sin terminar la sesión. Fondos seleccionables guardados localmente por perfil, no en archivos .oisym.
+
+Ilustraciones desk.svg y night.svg originales. Fotos: Martin Adams (https://unsplash.com/photos/MpTdvXlAsVE), Tj Holowaychuk (https://unsplash.com/photos/iGrsa9rL11o), licencia https://unsplash.com/license, procedentes de https://github.com/elementary/wallpapers/blob/main/LICENSE.md. No se incorporan las capturas de referencia.
+
+Referencias: https://developer.apple.com/design/human-interface-guidelines/sidebars y https://developer.apple.com/design/human-interface-guidelines/going-full-screen.
+
+Validar manualmente en Catalina: ventanas estrechas, temas claros y oscuros, sesión activa y en pausa, alarmas, música, salida Escape, persistencia. No se modifica la versión ni los instaladores.

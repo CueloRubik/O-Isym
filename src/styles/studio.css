@@ -1,0 +1,102 @@
+
+html[data-scheme] .workspace-shell{align-items:flex-start}
+html[data-scheme] .workspace-sidebar{width:208px;flex:0 0 208px;position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;padding:19px 11px 15px;border-right:1px solid var(--line);background:var(--ui-sidebar);box-shadow:none}
+html[data-scheme] .workspace-brand{padding:0 9px 14px;gap:9px}
+html[data-scheme] .workspace-brand .brand-mark{width:36px;height:36px;flex-basis:36px;border-radius:12px;box-shadow:none}
+html[data-scheme] .workspace-brand .brand-copy strong{font-size:19px;letter-spacing:-.7px}
+html[data-scheme] .workspace-brand .brand-copy span{display:none}
+html[data-scheme] .workspace-sidebar .profile-switcher{background:transparent;border:0;box-shadow:none;padding:10px 8px;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:6px 8px}
+html[data-scheme] .workspace-sidebar .profile-switcher .eyebrow{display:none}
+html[data-scheme] .workspace-sidebar .profile-switcher .profile-avatar{width:36px;height:36px;grid-row:1 / 3;margin:0}
+html[data-scheme] .workspace-sidebar .profile-switcher select{grid-column:2;grid-row:1;background:transparent;border:0;padding:4px 0;color:var(--ui-sidebar-text)}
+html[data-scheme] .workspace-sidebar .profile-add{grid-column:2;text-align:left;font-size:11px;line-height:1.3;padding:2px 0}
+html[data-scheme] .workspace-navigation{gap:15px;margin-top:14px}
+html[data-scheme] .navigation-group{gap:6px}
+html[data-scheme] .navigation-group-label{font-size:10px;font-weight:650;letter-spacing:.5px;opacity:.85;padding-left:11px}
+html[data-scheme] .navigation-group-items{gap:3px}
+html[data-scheme] .workspace-sidebar .nav-item{min-height:43px;padding:5px 10px;gap:11px;font-size:14px;font-weight:550;border:0;box-shadow:none;border-radius:var(--ui-radius-control);transition:background .15s ease,color .15s ease}
+html[data-scheme] .workspace-sidebar .nav-item.active{font-weight:700}
+html[data-scheme] .workspace-sidebar .nav-item.active::before{width:3px;left:0;top:11px;height:21px}
+html[data-scheme] .workspace-sidebar .nav-icon-image{width:25px;height:25px;flex:0 0 25px;transition:transform .18s ease}
+html[data-scheme] .workspace-sidebar .nav-item:hover .nav-icon-image{transform:translateY(-2px)}
+html[data-scheme] .workspace-sidebar .nav-item:active .nav-icon-image{transform:scale(.91)}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="today"] .icon-glyph{color:#3c9a77}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="calendar"] .icon-glyph{color:#6c91d4}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="tasks"] .icon-glyph{color:#c78748}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="activities"] .icon-glyph{color:#a27bd1}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="goals"] .icon-glyph{color:#cf7777}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="planner"] .icon-glyph{color:#548ea6}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="focus"] .icon-glyph{color:#b68b39}
+html[data-scheme][data-icon-tone="automatic"] .nav-item[data-view="insights"] .icon-glyph{color:#7e9b5b}
+html[data-scheme] .workspace-shell.is-sidebar-collapsed .workspace-sidebar{width:67px;flex-basis:67px;padding:18px 8px}
+html[data-scheme] .is-sidebar-collapsed .profile-switcher{display:flex;justify-content:center}
+html[data-scheme] .is-sidebar-collapsed .profile-switcher select,html[data-scheme] .is-sidebar-collapsed .profile-add{display:none}
+html[data-scheme] .workspace-topbar{min-height:58px;padding:8px clamp(15px,2.1vw,29px);gap:12px;box-shadow:none;border-bottom:1px solid var(--line)}
+html[data-scheme] .topbar-eyebrow{display:none}
+html[data-scheme] .workspace-topbar .topbar-date{font-size:12px}
+html[data-scheme] .workspace-topbar .topbar-inbox{border:0;background:transparent}
+html[data-scheme] .sidebar-toggle{border:0;background:transparent;box-shadow:none}
+html[data-scheme] .workspace-main{padding:25px clamp(18px,3vw,40px) 45px;gap:18px}
+html[data-scheme] .workspace-main h1{letter-spacing:-.65px;font-weight:720}
+html[data-scheme] .workspace-main h2{font-weight:680;letter-spacing:-.2px}
+html[data-scheme] .workspace-main .section-heading{margin-bottom:12px}
+html[data-scheme] .workspace-main .section-heading p:empty{display:none}
+html[data-scheme] .workspace-main :is(.task-list,.today-completed-card .task-list){gap:0}
+html[data-scheme] .workspace-main .card :is(.task-row,.inbox-row,.history-row,.week-line,.suggestion,.chart-line){border:0;border-bottom:1px solid var(--line);background:transparent;box-shadow:none;border-radius:0;padding:11px 5px;min-height:42px}
+html[data-scheme] .workspace-main .card :is(.task-row,.inbox-row,.history-row,.week-line,.suggestion,.chart-line):last-child{border-bottom:0}
+html[data-scheme] .workspace-main .card .task-row:hover{background:var(--ui-hover);border-radius:var(--ui-radius-control)}
+html[data-scheme] .workspace-main .task-row .task-content>strong{font-size:14px}
+html[data-scheme] .workspace-main .task-toolbar{background:transparent;box-shadow:none;border:0;padding:0}
+html[data-scheme] .workspace-main .tasks-results-card{border:0;background:transparent;box-shadow:none;padding:0}
+html[data-scheme] .workspace-main .card :is(.activity-row,.goal-row){box-shadow:none}
+html[data-scheme] .workspace-main .calendar-day{box-shadow:none;border-radius:6px}
+html[data-scheme] .workspace-main .calendar-grid{gap:3px}
+html[data-scheme] .workspace-main .calendar-card{box-shadow:none;padding:14px}
+html[data-scheme] .workspace-main[data-view="today"] .welcome-card{background:var(--accent-soft);border:0;box-shadow:none;padding:20px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.7fr);column-gap:30px;align-items:center}
+html[data-scheme] .workspace-main[data-view="today"] .welcome-card .eyebrow,html[data-scheme] .workspace-main[data-view="today"] .today-title{grid-column:1}
+html[data-scheme] .workspace-main[data-view="today"] .welcome-card h1{margin:4px 0}
+html[data-scheme] .workspace-main[data-view="today"] .welcome-card .progress-wrap{grid-column:2;grid-row:1 / 3;margin:0}
+html[data-scheme] .workspace-main[data-view="today"] .today-hero-actions{grid-column:1 / -1;margin-top:8px}
+html[data-scheme] .workspace-main[data-view="today"] .today-overview{gap:0;border-bottom:1px solid var(--line);padding:0 0 13px}
+html[data-scheme] .workspace-main[data-view="today"] .today-metric{background:transparent;box-shadow:none;border:0;border-right:1px solid var(--line);border-radius:0;padding:4px 15px}
+html[data-scheme] .workspace-main[data-view="today"] .today-metric:last-child{border-right:0}
+html[data-scheme] .workspace-main[data-view="today"] .today-metric-value{font-size:23px;line-height:1.1}
+html[data-scheme] .workspace-main[data-view="today"] .dashboard-grid{grid-template-columns:minmax(0,1.65fr) minmax(220px,.9fr);gap:26px}
+html[data-scheme] .workspace-main[data-view="today"] :is(.dashboard-main,.dashboard-side){gap:17px}
+html[data-scheme] .workspace-main[data-view="today"] .dashboard-main>.card,html[data-scheme] .workspace-main[data-view="today"] .dashboard-side>.card:not(.focus-card){background:transparent;border:0;border-bottom:1px solid var(--line);box-shadow:none;border-radius:0;padding:0 0 17px}
+html[data-scheme] .workspace-main[data-view="today"] .focus-card{background:linear-gradient(180deg,rgba(18,30,28,.30),rgba(18,30,28,.78)),url("../../assets/studio/desk.svg") center/cover;color:#fff;border:0;box-shadow:none;padding:19px;min-height:178px}
+html[data-scheme] .workspace-main[data-view="today"] .focus-card :is(h3,p,.eyebrow,.focus-teaser-icon){color:#fff}
+html[data-scheme] .workspace-main[data-view="today"] .focus-card .button{background:#fff;color:#25382e;border:0}
+html[data-scheme] .workspace-main .focus-panel{background:transparent;box-shadow:none;border:0;padding:0;display:flex;align-items:stretch;gap:14px}
+html[data-scheme] .workspace-main .studio-focus-stage{position:relative;width:100%;min-height:330px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px 26px 30px;gap:12px;background-color:#203233;background-position:center;background-size:cover;border-radius:var(--ui-radius-card);color:#fff;isolation:isolate}
+html[data-scheme] .workspace-main .studio-focus-stage .focus-clock{font-size:clamp(72px,10vw,135px);font-weight:620;letter-spacing:-.055em;color:#fff;text-shadow:0 2px 20px #0008;margin:10px 0;font-variant-numeric:tabular-nums}
+html[data-scheme] .workspace-main .studio-focus-stage .focus-status :is(.eyebrow,.focus-status-icon){color:#fff}
+html[data-scheme] .workspace-main .studio-focus-stage .button{color:#fff;background:#273335d9;border:1px solid #ffffff40;box-shadow:none}
+html[data-scheme] .workspace-main .studio-focus-stage .button.primary{background:#fff;color:#26342e;border-color:#fff}
+.studio-stage-tools{position:absolute;top:13px;right:13px;display:flex;gap:7px}
+.studio-tool{display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff50;color:white;background:#18272aba;border-radius:12px;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.studio-tool:hover{background:#334949;transform:translateY(-1px)}
+.studio-icon{width:22px;height:22px}
+.studio-disclosure{width:100%;min-width:0;border-bottom:1px solid var(--line);padding:0 0 13px}
+.studio-disclosure summary{cursor:pointer;font-size:15px;font-weight:650;padding:10px 0;outline-offset:3px}
+.studio-disclosure[open]>summary{margin-bottom:8px}
+.studio-disclosure>.field{max-width:560px;margin:10px 0}
+.studio-disclosure .focus-music-settings,.studio-disclosure .focus-alarm-settings{max-width:none;margin:10px 0}
+.studio-scene-gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.studio-scene-choice{min-width:0;display:flex;flex-direction:column;gap:7px;text-align:left;padding:4px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);font-size:12px;cursor:pointer}
+.studio-scene-choice[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.studio-scene-thumb{width:100%;height:76px;background:#203233 center/cover;border-radius:7px}
+.studio-immersive .workspace-sidebar,.studio-immersive .workspace-topbar,.studio-immersive .skip-link{display:none!important}
+.studio-immersive .workspace,.studio-immersive .workspace-main{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;height:100vh!important;overflow:hidden!important}
+.studio-immersive .workspace-main>*:not(.focus-panel),.studio-immersive .focus-panel>*:not(.studio-focus-stage){display:none!important}
+html[data-scheme] .studio-immersive .workspace-main .focus-panel{height:100vh;padding:0!important;margin:0!important}
+html[data-scheme] .studio-immersive .workspace-main .studio-focus-stage{height:100vh;min-height:0;border-radius:0;padding:0}
+html[data-scheme] .studio-immersive .workspace-main .studio-focus-stage .focus-clock{font-size:clamp(88px,16vw,215px);margin:0}
+.studio-immersive .studio-focus-stage>.focus-status,.studio-immersive .studio-focus-stage>.button-group,.studio-immersive .studio-stage-tools{position:absolute;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.studio-immersive .studio-focus-stage>.focus-status{top:22%;left:50%;transform:translateX(-50%)}
+.studio-immersive .studio-focus-stage>.button-group{bottom:10%;left:50%;transform:translateX(-50%)}
+.studio-immersive.studio-controls-visible .studio-focus-stage>.focus-status,.studio-immersive.studio-controls-visible .studio-focus-stage>.button-group,.studio-immersive.studio-controls-visible .studio-stage-tools,.studio-immersive .studio-focus-stage:focus-within>.button-group,.studio-immersive .studio-stage-tools:focus-within{opacity:1;pointer-events:auto}
+@media(max-width:900px){html[data-scheme] .workspace-main[data-view="today"] .dashboard-grid{grid-template-columns:minmax(0,1fr)}html[data-scheme] .workspace-topbar .topbar-inbox{display:none}.studio-scene-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){html[data-scheme] .workspace-shell{align-items:stretch}html[data-scheme] .workspace-shell .workspace-sidebar,html[data-scheme] .workspace-shell.is-sidebar-collapsed .workspace-sidebar{position:relative;width:100%;height:auto;flex:0 0 auto;padding:7px 12px;overflow:visible}html[data-scheme] .workspace-main[data-view="today"] .welcome-card{display:flex;align-items:stretch;gap:9px}html[data-scheme] .workspace-main[data-view="today"] .today-metric:nth-child(2){border-right:0}}
+@media(prefers-reduced-motion:reduce){.studio-tool,.studio-focus-stage *,html[data-scheme] .workspace-sidebar .nav-icon-image{transition:none!important;animation:none!important}}
+.reduce-motion .studio-tool,.reduce-motion .studio-focus-stage *,.reduce-motion .nav-icon-image{transition:none!important;animation:none!important}

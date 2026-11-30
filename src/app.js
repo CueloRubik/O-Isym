@@ -863,7 +863,8 @@ function buildShell() {
   const workspace = element('div', 'workspace');
   const topbar = element('header', 'topbar workspace-topbar');
   const topLeft = element('div', 'topbar-context');
-  const toggle = button('☰', 'toggle-sidebar', 'sidebar-toggle');
+  const toggle = button('', 'toggle-sidebar', 'sidebar-toggle');
+  toggle.append(window.OIsymIcons.glyph('sidebar', document, 'ui-icon'));
   toggle.id = 'toggle-sidebar';
   toggle.setAttribute('aria-label', 'Contraer menú');
   toggle.setAttribute('aria-controls', 'workspace-sidebar');
@@ -936,6 +937,8 @@ function updateShell() {
     else item.removeAttribute('aria-current');
   });
   const main = $('#main-content');
+  main.dataset.view = state.view;
+  if (state.view !== 'focus' || state.showTaskForm || state.editingTaskId) window.OIsymStudio?.leave();
   main.replaceChildren();
   const renderers = {
     today: renderToday, tasks: renderTasks, activities: renderActivities,
@@ -944,6 +947,7 @@ function updateShell() {
   };
   (renderers[state.view] || renderToday)(main);
   if (state.showTaskForm || state.editingTaskId) renderSharedTaskDialog(main);
+  window.OIsymStudio?.sync(main, state.profile.id);
 }
 
 function addTaskForm(parent, defaults = {}) {
@@ -1070,7 +1074,7 @@ function renderToday(main) {
   const childMode=getAgeBand(state.profile.age)==='child';
   const heroTitle = element('div', 'today-title');
   heroTitle.append(iconImage('navigation/today.png', '', 'view-title-icon'), element('h1', '', childMode ? '¡Hola, ' + state.profile.name + '!' : greeting + ', ' + state.profile.name));
-  hero.append(element('div','eyebrow',dateLabel(date,{weekday:'long',day:'numeric',month:'long'})), heroTitle, element('p','',childMode?'Este es tu espacio para organizar tus ideas, juegos y actividades.':'Organiza lo importante. Deja espacio para lo inesperado.'));
+  hero.append(element('div','eyebrow',dateLabel(date,{weekday:'long',day:'numeric',month:'long'})), heroTitle);
   const progress = element('div', 'progress-wrap');
   const progressTop = element('div', 'progress-label');
   const totalToday = done.length + tasks.length;
@@ -1113,8 +1117,8 @@ function renderToday(main) {
 
   const grid = element('div', 'dashboard-grid');
   const primary = element('div', 'dashboard-main');
-  const taskCard = card();
-  taskCard.append(heading(childMode?'Mis tareas de hoy':'Lo que tienes hoy',childMode?'¡Puedes ir haciendo una cosa a la vez!':'Una lista clara, sin presión.'));
+  const taskCard = card('today-task-card');
+  taskCard.append(heading('Mis tareas de hoy', ''));
   renderTaskList(taskCard, tasks, { emptyTitle: 'Tu agenda está despejada', emptyDetail: 'Puedes agregar una tarea o reservar tiempo para algo importante.' });
   taskCard.append(button('+ Añadir tarea', 'quick-task', 'button primary'));
   const timedToday = getItemsForDay(state.profile, date).filter(item => item.timed && item.task.status === 'pending');
@@ -1129,8 +1133,8 @@ function renderToday(main) {
     timelineCard.append(row);
   });
   timelineCard.append(button('Organizar el día en Calendario', 'navigate-date', 'button primary', { date }));
-  primary.append(timelineCard);
   primary.append(taskCard);
+  primary.append(timelineCard);
   const inboxCount = getUnscheduledTasks(state.profile).length;
   if (inboxCount) {
     const inboxCard = card();
@@ -2623,7 +2627,9 @@ function renderFocus(main) {
   const focusStatus = element('div', 'focus-status');
   const focusIconPath = !focus ? 'focus/zen.png' : (focus.isBreak ? 'focus/break.png' : (focus.pausedAt ? 'focus/pause.png' : 'focus/timer.png'));
   focusStatus.append(iconImage(focusIconPath, '', 'focus-status-icon'), element('div', 'eyebrow', focus ? (focus.isBreak ? (focus.pausedAt ? 'DESCANSO EN PAUSA' : 'DESCANSO EN CURSO') : (focus.pausedAt ? 'SESIÓN EN PAUSA' : 'SESIÓN EN CURSO')) : 'LISTO PARA CONCENTRARTE'));
-  focusCard.append(focusStatus, display);
+  const stage = element('section', 'studio-focus-stage');
+  stage.append(focusStatus, display);
+  focusCard.append(stage);
   const taskSelect = select('taskId', [{ value: '', label: 'Sesión libre' }, ...state.profile.tasks.filter(task => task.status === 'pending').map(task => ({ value: task.id, label: task.title }))], focus ? focus.taskId || '' : '');
   taskSelect.id = 'focus-task';
   taskSelect.disabled = Boolean(focus);
@@ -2653,7 +2659,7 @@ function renderFocus(main) {
   }
   if (focus && !saveBlocked) actions.append(button('Reiniciar', 'focus-reset', 'button ghost'));
   if (state.focusFinishing) actions.querySelectorAll('button').forEach(control => { control.disabled = true; });
-  focusCard.append(actions);
+  stage.append(actions);
   if (focus) {
     const elapsed = getFocusElapsedSeconds(focus);
     focusCard.append(element('p', 'muted center-text', (focus.isBreak ? 'Tiempo de descanso: ' : 'Tiempo concentrado: ') + Math.floor(elapsed / 60) + ' min · Al terminar recibirás un aviso.'));
@@ -2781,7 +2787,7 @@ function renderGoals(main) {
   }
 }
 function renderInsights(main) {
-  main.append(heading('Insights', 'Una mirada amable a tus hábitos y tu tiempo.', 'navigation/insights.png'));
+  main.append(heading('Estadísticas', 'Tu actividad y tu tiempo.', 'navigation/insights.png'));
   const today = localDate();
   const weekStart = shiftDate(today, -((new Date().getDay() + 6) % 7));
   const days = Array.from({ length: 7 }, (_, index) => shiftDate(weekStart, index));

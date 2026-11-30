@@ -6,6 +6,9 @@
   // Line icons inherit currentColor. They do not need brightness/invert filters,
   // which caused the solid white squares seen in the dark navigation.
   const SHAPES = {
+    sidebar: [['rect',{x:3,y:4,w:18,h:16,rx:3}],['path',{d:'M9 4v16 M5.5 8h1 M5.5 11h1 M5.5 14h1'}]],
+    expand: [['path',{d:'M9 3H3v6 M15 3h6v6 M3 15v6h6 M21 15v6h-6'}]],
+    minimize: [['path',{d:'M3 9h6V3 M21 9h-6V3 M9 21v-6H3 M15 21v-6h6'}]],
     'today': [['rect',{x:3,y:4,w:18,h:17,rx:2}],['path',{d:'M8 2v4 M16 2v4 M3 10h18 M8 15l2.5 2.5L16 12'}]],
     'calendar': [['rect',{x:3,y:4,w:18,h:17,rx:2}],['path',{d:'M8 2v4 M16 2v4 M3 10h18 M7 14h3 M14 14h3 M7 18h3'}]],
     'tasks': [['rect',{x:4,y:3,w:16,h:18,rx:2}],['path',{d:'M8 8h.01 M11 8h5 M8 13l1.5 1.5L12 12 M14 13h3 M8 18h9'}]],
