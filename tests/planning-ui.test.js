@@ -196,7 +196,7 @@ test('workspace groups its navigation and keeps quick capture available outside 
   const r = await renderer(); t.after(r.dispose);
   openCalendar(r, '2026-11-11', 'day');
   assert.ok(r.query('.workspace-shell'));
-  assert.equal(r.queryAll?.('.navigation-group')?.length || r.w.document.querySelectorAll('.navigation-group').length, 3);
+  assert.equal(r.w.document.querySelectorAll('.navigation-group:not([hidden])').length, 3);
   assert.ok(r.query('.topbar-create'));
   assert.equal(r.query('#topbar-view-name').textContent, 'Calendario');
   r.click('[data-action="toggle-sidebar"]');

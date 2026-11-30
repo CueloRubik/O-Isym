@@ -86,3 +86,5 @@ html[data-scheme] #app[data-kids="true"] .workspace-main{padding:17px 22px;gap:1
 @media(max-width:790px){.kids-home-layout,.kids-brain-layout,.kids-family-columns{grid-template-columns:1fr}.kids-home-layout{overflow:auto}.kids-day{min-height:260px}.kids-side{overflow:visible}.kids-hero{min-height:125px}.kids-hero-copy{max-width:75%}}
 @media(max-width:600px){html[data-scheme] #app[data-kids="true"] .workspace-main{padding:10px 12px}.kids-catalog-grid{grid-template-columns:1fr}.kids-reward-summary{flex-direction:column;align-items:flex-start;gap:5px}.kids-reward-grid{grid-template-columns:1fr 1fr}.kids-hero>.kids-hero-art{opacity:.65}.kids-hero-copy{max-width:85%}}
 @media(prefers-reduced-motion:reduce){.kids-main *{transition:none!important;animation:none!important}}.reduce-motion .kids-main *{transition:none!important;animation:none!important}
+
+#app[data-kids="true"] .kids-heading p{max-width:65ch}.kids-family-item .kids-small-button{flex:none}.kids-return-desktop{white-space:nowrap}

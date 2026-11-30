@@ -3392,7 +3392,7 @@ root.addEventListener('click', async event => {
   if (!target) return;
   const action = target.dataset.action;
   if(window.OIsymKids?.active(state)&&!(action==='toggle-sidebar'||action==='navigate'&&String(target.dataset.view).startsWith('kids-')))return;
-  if(action==='enable-kids'){const prior=cloneActiveProfile();state.profile.kids={...window.OIsymKidsCore.normalize(state.profile.kids),enabled:true};if(!await save()){restoreActiveProfile(prior);return;}window.OIsymKids.enter(state);updateShell();return;}
+  if(action==='enable-kids'){if(!await flushAppearanceChanges())return;const prior=cloneActiveProfile();state.profile.kids={...window.OIsymKidsCore.normalize(state.profile.kids),enabled:true};if(!await save()){restoreActiveProfile(prior);return;}window.OIsymKids.enter(state);updateShell();return;}
   if (state.focusFinishing && ['focus-start', 'focus-break', 'focus-toggle', 'focus-stop', 'focus-reset', 'focus-retry-save'].includes(action)) return;
   const id = target.dataset.id;
   if (/^ideas-(note|activity)-(create|duplicate|delete|color)$/.test(action) && state.ideaViewportSaveTimer && !await flushIdeaChanges()) return;

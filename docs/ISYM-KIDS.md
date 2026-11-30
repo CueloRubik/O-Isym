@@ -10,3 +10,5 @@ Basado en la incidencia #5 y docs/ROADMAP.md de planning/oisym-roadmap. No se mo
 - Brain Start: doce preguntas locales, elección, texto, verdadero/falso, orden y relación; preguntas de familia con pistas y explicaciones. Sin reloj, niveles obligatorios, puntuaciones ni clasificación.
 - Datos nuevos bajo profile.kids, normalizados de forma compatible con snapshots antiguos. No se cambia el esquema de archivos.
 - Pendiente: revisión visual en Catalina, seguridad con cuentas del SO, miniacademia, contenidos multimedia, itinerarios educativos y gestión familiar multiperfil con cuentas separadas. No declarar una implementación de seguridad parental robusta hasta verificar ese modelo.
+
+Segunda revisión: galería de ambientes con ilustraciones diferenciadas, botón para volver a Kids desde el escritorio autorizado, gestión del plan por fecha y prueba de desbloqueo del PIN. La navegación normal conserva tres grupos visibles; el menú infantil es exclusivo del modo Kids.
