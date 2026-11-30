@@ -198,7 +198,7 @@ test('workspace groups its navigation and keeps quick capture available outside 
   assert.ok(r.query('.workspace-shell'));
   assert.equal(r.w.document.querySelectorAll('.navigation-group:not([hidden])').length, 3);
   assert.ok(r.query('.topbar-create'));
-  assert.equal(r.query('#topbar-view-name').textContent, 'Calendario');
+  assert.equal(r.query('#topbar-view-name').textContent, 'Agenda');
   r.click('[data-action="toggle-sidebar"]');
   assert.equal(r.app.state.sidebarCollapsed, true);
   assert.equal(r.query('.workspace-shell').classList.contains('is-sidebar-collapsed'), true);
@@ -460,7 +460,7 @@ test('navigation uses colored line SVGs, with a fallback for an unavailable imag
   nav.prepend(unavailable);
   unavailable.dispatchEvent(new r.w.Event('error'));
   assert.ok(nav.querySelector('.icon-fallback'));
-  assert.equal(nav.textContent.includes('Calendario'),true);
+  assert.equal(nav.textContent.includes('Agenda'),true);
   nav.click();await settle(r);
   assert.equal(r.app.state.view,'calendar');
   assert.deepEqual(r.errors,[]);
