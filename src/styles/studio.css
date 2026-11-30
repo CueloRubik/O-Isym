@@ -381,3 +381,19 @@ html[data-studio-theme] .avatar-picker .avatar-choice.selected{background:var(--
 @media(max-width:720px){html[data-studio-theme] .compact-studio .settings-layout,html[data-studio-theme] .compact-studio .profiles-layout{grid-template-columns:1fr}.curated-profile-layout{grid-template-columns:1fr}.curated-profile-swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.curated-switch-track,.curated-switch-knob,.curated-theme-card{transition:none!important}}
 .reduce-motion .curated-switch-track,.reduce-motion .curated-switch-knob,.reduce-motion .curated-theme-card{transition:none!important}
+
+.curated-select{width:100%;min-width:0}
+html[data-studio-theme] .curated-select-trigger{justify-content:space-between;min-height:37px;gap:8px;background:var(--studio-field);color:var(--ui-field-text);border:1px solid var(--studio-edge);box-shadow:inset 0 1px 2px #24233e08;font-size:12px;font-weight:500}
+.curated-select-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.curated-select-options{min-width:200px;max-width:min(390px,90vw);overflow:auto}
+.curated-select-option{border:0;border-radius:8px;padding:9px 10px;text-align:left;background:transparent;color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.curated-select-option:hover,.curated-select-option:focus-visible{background:var(--studio-highlight)}
+.curated-select-option[aria-pressed=true]{background:linear-gradient(120deg,var(--studio-highlight),var(--studio-highlight-b));font-weight:650}
+.curated-select-option:disabled,.curated-select-disabled{opacity:.5;cursor:default}
+.curated-profile-edit{display:flex;flex-direction:column;gap:12px}
+html[data-studio-theme] .curated-profile-dialog .profile-advanced-preferences{background:var(--studio-field);border:0;border-radius:12px;padding:10px 12px}
+html[data-studio-theme] .curated-profile-dialog .profile-editor-preference-grid{padding-top:10px;gap:10px}
+html[data-studio-theme] .compact-studio .settings-form[data-form="profile-settings"]>.avatar-picker{grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+@media(max-width:900px){html[data-studio-theme] .compact-studio .settings-form[data-form="profile-settings"]>.avatar-picker{grid-template-columns:repeat(6,minmax(0,1fr))}}
+html[data-studio-theme] .compact-studio .settings-form .curated-select-options{z-index:100}
+html[data-studio-theme] .curated-profile-dialog .curated-select-options{z-index:120}

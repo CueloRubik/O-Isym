@@ -84,15 +84,29 @@ function compactOther(main){
   }
  }
 }
-function enhanceSettings(main){
- for(const select of main.querySelectorAll('.settings-form select')){
+function enhanceControls(main){
+ for(const select of main.querySelectorAll('select')){
+  if(select.classList.contains('curated-hidden-select')||select.multiple||select.size>1)continue;
+  const opts=[...select.options];if(!opts.length)continue;
+  const field=select.closest('.field');if(!field)continue;
+  const name=field.querySelector('.field-label')?.textContent||select.name;
+  if(!(opts.length===2&&opts.every(x=>['true','false'].includes(x.value)))){
+   const menu=node('details','compact-pop curated-select'),trigger=node('summary','compact-pop-trigger curated-select-trigger'),body=node('div','compact-pop-body curated-select-options');
+   const current=node('span','curated-select-current');trigger.append(current);menu.append(trigger,body);
+   const choices=opts.map(option=>{const b=node('button','curated-select-option',option.textContent);b.type='button';b.disabled=option.disabled;b.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));menu.open=false;trigger.focus();});body.append(b);return [option,b];});
+   const sync=()=>{current.textContent=select.selectedOptions[0]?.textContent||'Seleccionar';trigger.setAttribute('aria-label',name+': '+current.textContent);for(const [o,b] of choices)b.setAttribute('aria-pressed',String(o.selected));menu.classList.toggle('curated-select-disabled',select.disabled);trigger.tabIndex=select.disabled?-1:0;};sync();
+   trigger.addEventListener('click',e=>{if(select.disabled)e.preventDefault();});select.addEventListener('change',sync);select.classList.add('curated-hidden-select');select.setAttribute('aria-hidden','true');select.tabIndex=-1;field.append(menu);continue;
+  }
   const opts=[...select.options];if(opts.length!==2||!opts.every(x=>['true','false'].includes(x.value)))continue;
   const field=select.closest('.field');if(!field)continue;
   const toggle=node('button','curated-switch');toggle.type='button';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',field.querySelector('.field-label')?.textContent||select.name);
   const track=node('span','curated-switch-track');track.append(node('span','curated-switch-knob'));toggle.append(track);
   const sync=()=>{toggle.setAttribute('aria-checked',String(select.value==='true'));toggle.disabled=select.disabled;};sync();
-  toggle.addEventListener('click',()=>{select.value=select.value==='true'?'false':'true';select.dispatchEvent(new Event('change',{bubbles:true}));sync();});select.addEventListener('change',sync);select.classList.add('curated-hidden-select');select.tabIndex=-1;field.classList.add('curated-switch-field');field.append(toggle);
+  toggle.addEventListener('click',()=>{select.value=select.value==='true'?'false':'true';select.dispatchEvent(new Event('change',{bubbles:true}));sync();});select.addEventListener('change',sync);select.classList.add('curated-hidden-select');select.setAttribute('aria-hidden','true');select.tabIndex=-1;field.classList.add('curated-switch-field');field.append(toggle);
  }
+}
+function enhanceSettings(main){
+ for(const form of main.querySelectorAll('.settings-form'))enhanceControls(form);
  if(main.dataset.view==='profiles'){
   const detail=main.querySelector('.profile-detail-panel'),actions=detail?.querySelector('.profile-management-actions');if(actions){const bs=[...actions.children];const edit=bs.find(b=>b.dataset.action==='edit-profile');moveActions(actions,bs.filter(b=>b!==edit),'Administrar');}
  }
@@ -115,5 +129,5 @@ document.addEventListener('scroll',e=>{for(const d of document.querySelectorAll(
 window.addEventListener('resize',()=>document.querySelectorAll('details.compact-pop[open],details.task-action-menu[open]').forEach(positionPopup));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!immersive){const open=[...document.querySelectorAll('details.compact-pop[open],details.task-action-menu[open]')];if(open.length){open.forEach(d=>d.open=false);open[0].querySelector('summary')?.focus();}}});
 
-window.OIsymStudio={sync,leave};
+window.OIsymStudio={sync,leave,enhanceControls};
 })();

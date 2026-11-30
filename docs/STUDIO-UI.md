@@ -19,3 +19,5 @@ Se amplió el entorno de pruebas del renderer para cargar Studio, se actualizaro
 ## Curated Studio
 
 Seis ambientes multicolor prediseñados, claros y oscuros. Los perfiles antiguos se representan mediante el ambiente más cercano; los colores libres dejan de afectar el renderer. El formato anterior sigue siendo legible. El selector de ambiente guarda automáticamente y mantiene sus garantías de recuperación. Creación de perfiles en una sola vista, galería de avatares, ajustes con iconografía y controles booleanos tipo interruptor. Se conservan preferencias funcionales. Gradientes estáticos y sombras ligeras sin blur animado para Intel. Pruebas visuales en Catalina pendientes.
+
+Los selectores de Ajustes y edición de perfil tienen menús propios de la interfaz y conservan los valores de formulario originales. Se añadieron pruebas de contraste y controles visuales.

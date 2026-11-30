@@ -2800,12 +2800,13 @@ function openProfileEditor(profile) {
   const form=element('form','form-card profile-modal-form');
   form.dataset.form='profile-edit';form.dataset.profileId=profile.id;
   const title=element('h2','','Editar perfil');title.id='edit-profile-title';
-  form.append(title,element('p','muted','Los cambios se aplicarán únicamente a este espacio. Sus tareas e historial se conservarán.'));
-  form.append(field('Nombre del perfil',input('name','Nombre', 'text',profile.name)));
+  dialog.classList.add('curated-profile-dialog');form.classList.add('curated-profile-edit');
+  form.append(title,element('p','muted','Los cambios se aplicarán únicamente a este espacio.'));
+  const identityLayout=element('div','curated-profile-layout'),identity=element('div','curated-profile-identity'),avatars=element('div','curated-profile-avatars');
+  const preview=element('div','profile-avatar profile-avatar-preview');preview.setAttribute('aria-hidden','true');identity.append(preview,field('Nombre del perfil',input('name','Nombre','text',profile.name)));
   const age=input('age','Edad (opcional)','number',profile.age==null?'':profile.age);age.min='1';age.max='120';age.step='1';
-  form.append(field('Edad (opcional)',age),element('p','small-note','No se guarda fecha de nacimiento.'));
-  form.append(element('span','field-label','Avatar'));
-  buildAvatarPicker(form,profile.avatarId || 'profile-1');
+  identity.append(field('Edad (opcional)',age),element('p','small-note','No se guarda fecha de nacimiento.'));
+  avatars.append(element('h3','','Avatar'));buildAvatarPicker(avatars,profile.avatarId || 'profile-1');identityLayout.append(identity,avatars);form.append(identityLayout);
   form.append(input('color','','hidden',profile.color));
   
   const preferences=element('details','profile-advanced-preferences');
@@ -2842,13 +2843,10 @@ function openProfileEditor(profile) {
   ],String(profile.preferences.motionEnabled !== false))));
   preferences.append(preferenceGrid,element('p','small-note','Estos cambios pertenecen únicamente a este perfil. Las sesiones que ya estén en curso no se modifican.'));
   form.append(preferences);
-  const previewRow=element('div','profile-avatar-preview-row');
-  const preview=element('div','profile-avatar profile-avatar-preview','');preview.setAttribute('aria-hidden','true');
-  previewRow.append(preview,element('span','muted','Vista previa del perfil'));form.append(previewRow);
   const actions=element('div','form-actions profile-wizard-actions');
   actions.append(button('Cancelar','close-profile-modal','button secondary'),actionIconButton('Guardar cambios','submit-form','save.png','button primary'));
   form.append(actions);dialog.append(form);overlay.append(dialog);root.append(overlay);
-  updateProfilePreview(form);$('input[name="name"]',form).focus();
+  window.OIsymStudio?.enhanceControls(form);updateProfilePreview(form);$('input[name="name"]',form).focus();
 }
 
 function renderSettings(main) {
