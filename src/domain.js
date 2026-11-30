@@ -81,6 +81,7 @@ function createProfile(name, color = '#27856b', age = null) {
     age: Number.isInteger(Number(age)) && Number(age)>=1 && Number(age)<=120 ? Number(age) : null,
     color,
     avatarId: 'initials',
+    experience: 'auto',
     createdAt: now,
     updatedAt: now,
     preferences: {
@@ -147,6 +148,7 @@ function normalizeProfile(profile) {
     age: Number.isInteger(Number(value.age)) && Number(value.age)>=1 && Number(value.age)<=120 ? Number(value.age) : null,
     color: /^#[0-9a-f]{6}$/i.test(value.color || '') ? value.color : base.color,
     avatarId: AVATAR_IDS.includes(value.avatarId) ? value.avatarId : 'initials',
+    experience: ['auto','standard','kids'].includes(value.experience) ? value.experience : (value.kids?.enabled===true?'kids':'auto'),
     preferences: {
       ...base.preferences,
       ...preferences,
