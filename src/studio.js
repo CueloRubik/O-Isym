@@ -49,6 +49,7 @@ function pop(label,items){const d=node('details','compact-pop');const s=node('su
 function moveActions(parent,buttons,label='Más'){if(!parent||!buttons.length)return;parent.append(pop(label,buttons));}
 function compactOther(main){
  const view=main.dataset.view;
+ if(view==='settings'||view==='profiles')enhanceSettings(main);
  if(view==='planner'&&main.classList.contains('compact-board-editor')){
    const bar=main.querySelector('.ideas-canvas-toolbar'),header=main.querySelector('.ideas-canvas-header');
    if(!bar||!header)return;
@@ -81,6 +82,19 @@ function compactOther(main){
     line.classList.add('compact-column');const label=line.firstElementChild,value=line.lastElementChild;line.append(value,track,label);plot.append(line);
    }card.append(plot);
   }
+ }
+}
+function enhanceSettings(main){
+ for(const select of main.querySelectorAll('.settings-form select')){
+  const opts=[...select.options];if(opts.length!==2||!opts.every(x=>['true','false'].includes(x.value)))continue;
+  const field=select.closest('.field');if(!field)continue;
+  const toggle=node('button','curated-switch');toggle.type='button';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',field.querySelector('.field-label')?.textContent||select.name);
+  const track=node('span','curated-switch-track');track.append(node('span','curated-switch-knob'));toggle.append(track);
+  const sync=()=>{toggle.setAttribute('aria-checked',String(select.value==='true'));toggle.disabled=select.disabled;};sync();
+  toggle.addEventListener('click',()=>{select.value=select.value==='true'?'false':'true';select.dispatchEvent(new Event('change',{bubbles:true}));sync();});select.addEventListener('change',sync);select.classList.add('curated-hidden-select');select.tabIndex=-1;field.classList.add('curated-switch-field');field.append(toggle);
+ }
+ if(main.dataset.view==='profiles'){
+  const detail=main.querySelector('.profile-detail-panel'),actions=detail?.querySelector('.profile-management-actions');if(actions){const bs=[...actions.children];const edit=bs.find(b=>b.dataset.action==='edit-profile');moveActions(actions,bs.filter(b=>b!==edit),'Administrar');}
  }
 }
 function compactIcon(b){if(!b)return;const label=b.getAttribute('aria-label')||b.textContent.trim();b.title=label;b.setAttribute('aria-label',label);b.classList.add('compact-icon-action');}

@@ -5,7 +5,7 @@ const {
  } = window.OIsymDomain;
 const Appearance = window.OIsymAppearance;
 const prefersDark = () => Boolean(window.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
-const applyProfileAppearance = () => Appearance.apply(root,document.documentElement,state.profile?.preferences || {},prefersDark());
+const applyProfileAppearance = () => Appearance.applyPreset(root,document.documentElement,state.profile?.preferences || {},prefersDark());
 const appearanceColorFields = [
   ['accent','Acento','Botones, enlaces y selección','--accent'],
   ['page','Fondo','Fondo general de la aplicación','--page'],
@@ -35,251 +35,39 @@ const appearanceDefaults = profile => {
 };
 const appearanceDraft = form => {
   const saved=state.profile.preferences;
-  const mode=form.querySelector('[name="appearanceMode"]:checked')?.value || 'light';
-  const scheme=form.querySelector('[name="appearanceEditScheme"]')?.value || appearanceScheme(mode);
-  const palettes={...(saved.appearancePalettes || {light:saved.appearancePalette,dark:saved.appearancePalette})};
-  const colorsByMode=JSON.parse(JSON.stringify(saved.appearanceColorsByMode || {light:saved.appearanceColors,dark:saved.appearanceColors}));
-  const colors={};
-  appearanceColorFields.forEach(([key])=>{
-    colors[key]=form.querySelector('[name="custom-'+key+'"]')?.checked ?
-      form.querySelector('[name="appearance-'+key+'"]')?.value || '' : '';
-  });
-  palettes[scheme]=form.querySelector('[name="appearancePalette"]')?.value || palettes[scheme] || 'forest';
-  colorsByMode[scheme]=colors;
-  const actualScheme=appearanceScheme(mode);
-  const iconTone=form.querySelector('[name="appearanceIconTone"]')?.value || 'automatic';
-  const iconColors={...(saved.appearanceIconColorsByMode || {light:'',dark:''})};
-  const iconBackgrounds={...(saved.appearanceIconBackgroundColorsByMode || {light:'',dark:''})};
-  if (iconTone==='custom') iconColors[scheme]=form.querySelector('[name="appearanceIconColor"]')?.value || '';
-  iconBackgrounds[scheme]=form.querySelector('[name="appearanceIconBackgroundCustom"]')?.checked
-    ? (form.querySelector('[name="appearanceIconBackgroundColor"]')?.value || '') : '';
-  return {
-    appearanceMode:mode, appearancePalette:palettes[actualScheme],
-    appearanceColors:{...colorsByMode[actualScheme]},
-    appearancePalettes:palettes, appearanceColorsByMode:colorsByMode,
-    appearanceDensity:form.querySelector('[name="appearanceDensity"]')?.value || 'comfortable',
-    appearanceRadius:form.querySelector('[name="appearanceRadius"]')?.value || 'soft',
-    appearanceIconMode:form.querySelector('[name="appearanceIconMode"]')?.value || 'vector',
-    appearanceIconVariant:form.querySelector('[name="appearanceIconVariant"]')?.value || 'outline',
-    appearanceIconTone:iconTone,
-    appearanceIconBackground:form.querySelector('[name="appearanceIconBackground"]')?.value || 'none',
-    appearanceIconColorsByMode:iconColors,
-    appearanceIconBackgroundColorsByMode:iconBackgrounds,
-    appearanceCardStyle:form.querySelector('[name="appearanceCardStyle"]')?.value || 'elevated'
-  };
+  const mode=form.querySelector('[name="appearanceMode"]:checked')?.value||'light';
+  const scheme=form.querySelector('[name="appearanceEditScheme"]').value;
+  const next=Appearance.presetPreferences({...saved,appearanceMode:mode},prefersDark());
+  next.appearancePalettes[scheme]=Appearance.presetId(form.querySelector('[name="appearancePalette"]').value);
+  const actual=appearanceScheme(mode);next.appearancePalette=next.appearancePalettes[actual];
+  const {appearanceMode,appearancePalette,appearancePalettes,appearanceColors,appearanceColorsByMode,appearanceDensity,appearanceRadius,appearanceIconMode,appearanceIconVariant,appearanceIconTone,appearanceIconBackground,appearanceIconColorsByMode,appearanceIconBackgroundColorsByMode,appearanceCardStyle}=next;
+  return {appearanceMode,appearancePalette,appearancePalettes,appearanceColors,appearanceColorsByMode,appearanceDensity,appearanceRadius,appearanceIconMode,appearanceIconVariant,appearanceIconTone,appearanceIconBackground,appearanceIconColorsByMode,appearanceIconBackgroundColorsByMode,appearanceCardStyle};
 };
-function refreshAppearanceEditor(form, scheme) {
-  if (!form) return;
-  const selected=scheme === 'dark' ? 'dark' : 'light';
-  form.querySelector('[name="appearanceEditScheme"]').value=selected;
-  form.querySelectorAll('.appearance-edit-option').forEach(node=>{
-    node.setAttribute('aria-pressed',String(node.dataset.scheme===selected));
-  });
-  const prefs=state.profile.preferences;
-  const fallback=appearanceDefaults(state.profile);
-  form.querySelector('[name="appearancePalette"]').value=prefs.appearancePalettes?.[selected] || prefs.appearancePalette || fallback.appearancePalette;
-  const colors=prefs.appearanceColorsByMode?.[selected] || prefs.appearanceColors || fallback.appearanceColors;
-  const tokens=Appearance.makeTokens({...prefs,appearanceMode:selected},prefersDark()).vars;
-  for (const [key,,,token] of appearanceColorFields) {
-    form.querySelector('[name="custom-'+key+'"]').checked=Boolean(colors[key]);
-    form.querySelector('[name="appearance-'+key+'"]').value=colors[key] || tokens[token];
-  }
-  const iconColor=prefs.appearanceIconColorsByMode?.[selected] || '';
-  const iconBackground=prefs.appearanceIconBackgroundColorsByMode?.[selected] || '';
-  form.querySelector('[name="appearanceIconColor"]').value=iconColor || tokens['--ui-icon-color'];
-  form.querySelector('[name="appearanceIconBackgroundColor"]').value=iconBackground || tokens['--ui-icon-tile'];
-  form.querySelector('[name="appearanceIconBackgroundCustom"]').checked=Boolean(iconBackground);
-  updateAppearancePreview(form);
+function refreshAppearanceEditor(form,scheme){
+ if(!form)return;
+ const selected=scheme==='dark'?'dark':'light',p=Appearance.presetPreferences(state.profile.preferences,prefersDark());
+ form.querySelector('[name="appearanceEditScheme"]').value=selected;
+ form.querySelector('[name="appearancePalette"]').value=p.appearancePalettes[selected];
+ updateAppearancePreview(form);
 }
-function updateAppearancePreview(form) {
-  if (!form || form.dataset.form !== 'profile-appearance-settings') return;
-  const draft=appearanceDraft(form);
-  const editScheme=form.querySelector('[name="appearanceEditScheme"]').value;
-  const result=Appearance.makeTokens({...draft,appearanceMode:editScheme},prefersDark());
-  const tokens=result.vars;
-  const preview=form.querySelector('.appearance-preview');
-  if (preview) {
-    const properties={
-      '--preview-icon-color':tokens['--ui-icon-color'],
-      '--preview-icon-tile':tokens['--ui-icon-tile'],
-      '--preview-page':tokens['--page'],'--preview-surface':tokens['--surface'],
-      '--preview-text':tokens['--text'],'--preview-muted':tokens['--muted'],
-      '--preview-line':tokens['--line'],'--preview-accent':tokens['--accent'],
-      '--preview-accent-text':tokens['--ui-accent-text'],
-      '--preview-sidebar':tokens['--ui-sidebar'],'--preview-sidebar-text':tokens['--ui-sidebar-text'],
-      '--preview-field':tokens['--ui-field'],'--preview-field-text':tokens['--ui-field-text']
-    };
-    Object.entries(properties).forEach(([key,value])=>preview.style.setProperty(key,value));
-  }
-  form.querySelectorAll('.appearance-palette-button').forEach(item=>{
-    item.setAttribute('aria-pressed',String(item.dataset.palette===draft.appearancePalettes[editScheme]));
-    const option=Appearance.makeTokens({appearanceMode:editScheme,appearancePalette:item.dataset.palette},prefersDark()).vars;
-    const values={
-      '--palette-page':option['--page'],'--palette-surface':option['--surface'],
-      '--palette-ink':option['--text'],'--palette-muted':option['--muted'],
-      '--palette-accent':option['--accent'],'--palette-accent-text':option['--ui-accent-text'],
-      '--palette-line':option['--line']
-    };
-    Object.entries(values).forEach(([key,value])=>item.style.setProperty(key,value));
-  });
-  const warning=form.querySelector('.appearance-contrast-note');
-  if (warning) {
-    warning.classList.toggle('warning',result.contrastAdjusted);
-    const other=editScheme===appearanceScheme(draft.appearanceMode);
-    warning.textContent=result.contrastAdjusted ?
-      'El color de texto elegido se ajusta para que pueda leerse.' :
-      other ? 'Los cambios se ven inmediatamente y se guardan automáticamente.' :
-      'Estás personalizando el otro modo. Su apariencia se aplicará cuando lo actives.';
-  }
+function updateAppearancePreview(form){
+ if(!form||form.dataset.form!=='profile-appearance-settings')return;
+ const draft=appearanceDraft(form),scheme=form.querySelector('[name="appearanceEditScheme"]').value;
+ const v=Appearance.presetTokens({...draft,appearanceMode:scheme},prefersDark()).vars;
+ const preview=form.querySelector('.appearance-preview');
+ if(preview)for(const [key,token] of Object.entries({'accent':'--accent','surface':'--surface','page':'--page','text':'--text','sidebar':'--ui-sidebar','glow-a':'--studio-glow-a','glow-b':'--studio-glow-b'}))preview.style.setProperty('--preview-'+key,v[token]);
+ form.querySelectorAll('.appearance-palette-button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.palette===draft.appearancePalettes[scheme]));const t=Appearance.presetTokens({appearanceMode:scheme,appearancePalette:b.dataset.palette}).vars;for(const [key,token] of Object.entries({'page':'--page','surface':'--surface','ink':'--text','accent':'--accent','sidebar':'--ui-sidebar','glow-a':'--studio-glow-a','glow-b':'--studio-glow-b'}))b.style.setProperty('--palette-'+key,t[token]);});
 }
-function renderAppearanceSettings(panel) {
-  const saved=state.profile.preferences;
-  const form=element('form','form-card settings-form appearance-form');
-  form.dataset.form='profile-appearance-settings';
-  form.append(element('p','muted','Personaliza cada modo por separado. Todos los cambios se guardan automáticamente en este perfil.'));
-  const modeSection=element('section','appearance-section');
-  modeSection.append(element('h3','','Apariencia de O-Isym'));
-  const modes=element('div','appearance-mode-options');
-  [['light','Claro'],['dark','Oscuro'],['system','Automático']].forEach(([value,label])=>{
-    const wrap=element('label','appearance-mode-option');
-    const radio=element('input');radio.type='radio';radio.name='appearanceMode';radio.value=value;
-    radio.checked=(saved.appearanceMode||'light')===value;
-    wrap.append(radio,document.createTextNode(label));modes.append(wrap);
-  });
-  modeSection.append(modes,element('p','small-note','Automático sigue el tema del sistema. Puedes tener una paleta distinta en cada modo.'));
-  form.append(modeSection);
-  const section=element('section','appearance-section');
-  section.append(element('h3','','Personalizar el modo'));
-  const schemeButtons=element('div','appearance-edit-modes');
-  [['light','Claro'],['dark','Oscuro']].forEach(([value,label])=>{
-    const control=button(label,'appearance-edit-scheme','appearance-edit-option',{scheme:value});
-    control.setAttribute('aria-pressed','false');schemeButtons.append(control);
-  });
-  const editInput=input('appearanceEditScheme','','hidden',appearanceScheme(saved.appearanceMode));
-  section.append(schemeButtons,editInput,element('h3','','Paletas preparadas'),
-    element('p','small-note','Cada miniatura muestra cómo quedarán las superficies del modo seleccionado.'));
-  section.append(input('appearancePalette','','hidden',saved.appearancePalette||'forest'));
-  const paletteGrid=element('div','appearance-palette-grid');
-  Appearance.PALETTES.forEach(palette=>{
-    const choice=button('','appearance-palette','appearance-palette-button',{palette:palette.id});
-    choice.setAttribute('aria-label','Paleta '+palette.name);
-    choice.setAttribute('aria-pressed','false');
-    const miniature=element('span','appearance-palette-scene');
-    const miniSidebar=element('span','appearance-palette-scene-nav');
-    miniSidebar.append(element('span','','O'),element('span','is-current',''),element('span','',''));
-    const miniContent=element('span','appearance-palette-scene-content');
-    miniContent.append(element('span','appearance-palette-scene-line',''),
-      element('span','appearance-palette-scene-card',''),
-      element('span','appearance-palette-scene-action',''));
-    miniature.append(miniSidebar,miniContent);
-    choice.append(miniature,element('span','appearance-palette-name',palette.name));paletteGrid.append(choice);
-  });
-  section.append(paletteGrid);form.append(section);
-  const custom=element('section','appearance-section');
-  custom.append(element('h3','','Colores personalizados'),
-    element('p','small-note','Controla acentos, fondos, ventanas, menú, campos, texto y bordes. Cada cambio afecta únicamente al modo que estás editando.'));
-  const grid=element('div','appearance-custom-grid');
-  appearanceColorFields.forEach(([key,label,detail])=>{
-    const tile=element('div','appearance-color-control');
-    const paint=input('appearance-'+key,'','color','#ffffff');
-    const title=element('label','',label);title.append(paint);
-    const toggle=element('label','appearance-custom-toggle');
-    const check=element('input');check.type='checkbox';check.name='custom-'+key;
-    toggle.append(check,document.createTextNode('Usar mi color'));
-    tile.append(element('span','field-label',label),title,element('p','small-note',detail),toggle);
-    grid.append(tile);
-  });
-  custom.append(grid);form.append(custom);
-  const iconSection=element('section','appearance-section appearance-icons-settings');
-  iconSection.append(element('h3','','Iconos e imágenes'),
-    element('p','small-note','Elige las imágenes PNG originales, los iconos vectoriales o una interfaz sin iconos. No se eliminan archivos.'));
-  const iconGrid=element('div','appearance-custom-grid');
-  iconGrid.append(
-    field('Tipo de iconos',select('appearanceIconMode',[
-      {value:'vector',label:'Vectoriales de O-Isym'},
-      {value:'image',label:'Imágenes PNG originales'},
-      {value:'none',label:'Sin iconos'}
-    ],saved.appearanceIconMode || 'vector')),
-    field('Estilo de los vectoriales',select('appearanceIconVariant',[
-      {value:'outline',label:'Línea fina'},
-      {value:'bold',label:'Línea gruesa'},
-      {value:'duotone',label:'Bicolor suave'},
-      {value:'filled',label:'Con relleno'}
-    ],saved.appearanceIconVariant || 'outline')),
-    field('Color del icono',select('appearanceIconTone',[
-      {value:'automatic',label:'Automático, según el texto'},
-      {value:'accent',label:'Color de acento'},
-      {value:'custom',label:'Color personalizado'}
-    ],saved.appearanceIconTone || 'automatic')),
-    field('Fondo de cada icono',select('appearanceIconBackground',[
-      {value:'none',label:'Sin fondo'},
-      {value:'soft',label:'Relleno suave'},
-      {value:'filled',label:'Relleno intenso'}
-    ],saved.appearanceIconBackground || 'none'))
-  );
-  const iconColorTile=element('div','appearance-color-control');
-  iconColorTile.append(element('span','field-label','Color personalizado de iconos'));
-  iconColorTile.append(input('appearanceIconColor','','color','#27856b'),
-    element('p','small-note','Este color se configura de forma independiente en Claro y Oscuro.'));
-  const iconBackgroundTile=element('div','appearance-color-control');
-  iconBackgroundTile.append(element('span','field-label','Color de relleno'));
-  iconBackgroundTile.append(input('appearanceIconBackgroundColor','','color','#d5e8e1'));
-  const customBg=element('label','appearance-custom-toggle');
-  const customBgCheck=element('input');customBgCheck.type='checkbox';customBgCheck.name='appearanceIconBackgroundCustom';
-  customBg.append(customBgCheck,document.createTextNode('Personalizar relleno de este modo'));
-  iconBackgroundTile.append(customBg);
-  iconGrid.append(iconColorTile,iconBackgroundTile);iconSection.append(iconGrid);
-  const examples=element('div','appearance-icon-examples');
-  [['navigation/today.png','Hoy'],['navigation/calendar.png','Calendario'],['navigation/tasks.png','Tareas'],
-    ['focus/timer.png','Focus'],['interface/search.png','Buscar'],['actions/edit.png','Editar']].forEach(([path,label])=>{
-    const item=element('span','appearance-icon-example');
-    item.append(iconImage(path,'','appearance-icon-sample'),element('span','',label));
-    examples.append(item);
-  });
-  iconSection.append(element('span','field-label','Vista previa de iconos'),examples);
-  form.append(iconSection);
-  const layoutSection=element('section','appearance-section');
-  layoutSection.append(element('h3','','Distribución y esquinas'));
-  const layoutGrid=element('div','appearance-custom-grid');
-  layoutGrid.append(
-    field('Espaciado',select('appearanceDensity',[
-      {value:'comfortable',label:'Cómodo'},{value:'compact',label:'Compacto'}
-    ],saved.appearanceDensity||'comfortable')),
-    field('Esquinas',select('appearanceRadius',[
-      {value:'soft',label:'Suaves'},{value:'rounded',label:'Redondeadas'},{value:'square',label:'Rectas'}
-    ],saved.appearanceRadius||'soft')),
-    field('Estilo de tarjetas',select('appearanceCardStyle',[
-      {value:'elevated',label:'Con profundidad y sombra'},
-      {value:'soft',label:'Suaves y ligeramente coloreadas'},
-      {value:'outlined',label:'Contornos definidos'}
-    ],saved.appearanceCardStyle||'elevated'))
-  );
-  layoutSection.append(layoutGrid);form.append(layoutSection);
-  const display=element('section','appearance-section');
-  display.append(element('h3','','Vista previa del modo seleccionado'),
-    element('p','small-note','Incluye el menú, una tarjeta, un botón y un buscador.'));
-  const preview=element('div','appearance-preview');
-  preview.setAttribute('role','img');preview.setAttribute('aria-label','Ejemplo del modo claro u oscuro seleccionado');
-  const layout=element('div','appearance-preview-layout');
-  const sidebar=element('div','appearance-preview-nav');
-  sidebar.append(element('span','appearance-preview-brand','O-Isym'),
-    element('span','appearance-preview-item is-selected','Hoy'),
-    element('span','appearance-preview-item','Calendario'),element('span','appearance-preview-item','Tareas'));
-  const exampleMain=element('div','appearance-preview-main');
-  exampleMain.append(element('strong','appearance-preview-title','Tu espacio'));
-  const card=element('div','appearance-preview-card');
-  card.append(element('strong','','Organizar el día'),element('span','','Tu agenda en un solo lugar'),
-    element('span','appearance-preview-button','Nueva tarea'));
-  const search=element('div','appearance-preview-search','Buscar pizarrones');
-  exampleMain.append(card,search);layout.append(sidebar,exampleMain);preview.append(layout);
-  display.append(preview);const note=element('p','appearance-contrast-note');
-  note.setAttribute('role','status');display.append(note);form.append(display);
-  const actions=element('div','appearance-actions');
-  actions.append(button('Restablecer colores de este modo','appearance-reset','button secondary'));
-  const status=element('p','appearance-save-status','Todo guardado');
-  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  actions.append(status);form.append(actions);panel.append(form);
-  refreshAppearanceEditor(form,appearanceScheme(saved.appearanceMode));
+function renderAppearanceSettings(panel){
+ const saved=state.profile.preferences,form=element('form','settings-form appearance-form curated-appearance');form.dataset.form='profile-appearance-settings';
+ const header=element('div','curated-theme-heading');header.append(element('h3','','Elige tu ambiente'),element('p','muted','Seis ambientes completos, diseñados para sentirse bien en cualquier pantalla.'));
+ const modes=element('div','appearance-mode-options curated-mode');
+ [['light','Claro','today'],['dark','Oscuro','timer'],['system','Sistema','settings']].forEach(([value,label,glyph])=>{const wrap=element('label','appearance-mode-option');const radio=element('input');radio.type='radio';radio.name='appearanceMode';radio.value=value;radio.checked=(saved.appearanceMode||'light')===value;wrap.append(radio,window.OIsymIcons.glyph(glyph,document,'ui-icon')||element('span'),element('span','',label));modes.append(wrap);});
+ header.append(modes);form.append(header,input('appearanceEditScheme','','hidden',appearanceScheme(saved.appearanceMode)),input('appearancePalette','','hidden',Appearance.presetId(saved.appearancePalette)));
+ const grid=element('div','appearance-palette-grid curated-theme-grid');
+ Appearance.PRESETS.forEach(p=>{const b=button('','appearance-palette','appearance-palette-button curated-theme-card',{palette:p.id});b.setAttribute('aria-label',p.name);const scene=element('span','appearance-palette-scene curated-theme-scene');const nav=element('span','appearance-palette-scene-nav');nav.append(element('span','','O'),element('span','is-current'),element('span'),element('span'));const content=element('span','appearance-palette-scene-content');content.append(element('span','appearance-palette-scene-line'),element('span','appearance-palette-scene-card'),element('span','appearance-palette-scene-action'));scene.append(nav,content);const copy=element('span','curated-theme-copy');copy.append(element('strong','appearance-palette-name',p.name),element('small','',p.description));b.append(scene,copy);grid.append(b);});
+ form.append(grid);
+ const bottom=element('div','curated-theme-footer'),preview=element('div','appearance-preview curated-preview');preview.setAttribute('aria-label','Vista previa de los colores');preview.append(element('span','curated-preview-dot'),element('span','curated-preview-dot'),element('span','curated-preview-dot'));const status=element('p','appearance-save-status','Todo guardado');status.setAttribute('role','status');bottom.append(preview,status);form.append(bottom);panel.append(form);refreshAppearanceEditor(form,appearanceScheme(saved.appearanceMode));
 }
 const { getItemsForDay, getCalendarRange, getUnscheduledTasks, detectScheduleConflicts,
   getFreeTimeSlots, getTimelineLayout, taskMutation, createDayTemplate, previewDayTemplate,
@@ -417,7 +205,7 @@ const iconFallbackLabel = path => {
   return known[name] || name.charAt(0).toUpperCase() || '•';
 };
 const iconImage = (path, alt = '', className = 'ui-icon') => {
-  const mode = state.profile?.preferences?.appearanceIconMode || 'vector';
+  const mode = 'vector';
   const vector = () => window.OIsymIcons?.glyph(path,document,className,alt) || null;
   let icon;
   if (mode === 'none') {
@@ -2929,9 +2717,9 @@ function renderProfiles(main) {
     list.append(item);
   });
   listPanel.append(list);
-  if (profiles.length < 50) listPanel.append(button('+ Crear otro perfil', 'new-profile', 'text-button profile-list-create'));
+  if (profiles.length < 50) listPanel.append(button('Nuevo espacio', 'new-profile', 'text-button profile-list-create'));
   else listPanel.append(element('p', 'small-note', 'Has alcanzado el límite de 50 perfiles.'));
-  const detail = card('profile-detail-panel');
+  const detail = card('profile-detail-panel curated-profile-detail');
   const avatar = element('div', 'profile-detail-avatar');
   avatar.style.backgroundColor = selected.color || '#27856b';
   if (isImageAvatar(selected.avatarId)) avatar.append(makeAvatarImage(selected.avatarId));
@@ -2967,7 +2755,7 @@ function renderProfiles(main) {
   const preferences = selected.preferences || {};
   const preferenceGrid = element('div', 'profile-preference-grid');
   [
-    ['Apariencia', ({light:'Claro',dark:'Oscuro',system:'Automático'}[preferences.appearanceMode]||'Claro') + ' · ' + Appearance.findPalette(preferences.appearancePalette).name],
+    ['Apariencia', ({light:'Claro',dark:'Oscuro',system:'Automático'}[preferences.appearanceMode]||'Claro') + ' · ' + Appearance.PRESETS.find(p=>p.id===Appearance.presetId(preferences.appearancePalette)).name],
     ['Enfoque', (preferences.focusMinutes || 25) + ' min'],
     ['Descanso', (preferences.breakMinutes || 5) + ' min'],
     ['Planificación', ({manual:'Manual',suggested:'Sugerido',hybrid:'Híbrido',automatic:'Automático'}[preferences.autonomy] || 'Sugerido')]
@@ -3018,8 +2806,8 @@ function openProfileEditor(profile) {
   form.append(field('Edad (opcional)',age),element('p','small-note','No se guarda fecha de nacimiento.'));
   form.append(element('span','field-label','Avatar'));
   buildAvatarPicker(form,profile.avatarId || 'profile-1');
-  form.append(field('Color del avatar',input('color','','color',profile.color)));
-  form.append(element('p','small-note','Los colores y el modo oscuro se configuran desde Ajustes → Apariencia.'));
+  form.append(input('color','','hidden',profile.color));
+  
   const preferences=element('details','profile-advanced-preferences');
   const preferencesSummary=element('summary','','Preferencias de planificación y Focus');
   preferences.append(preferencesSummary);
@@ -3066,7 +2854,7 @@ function openProfileEditor(profile) {
 function renderSettings(main) {
   const sections = [
     ['profile','Mi perfil','Identidad y avatar'],
-    ['appearance','Apariencia','Temas claros, oscuros y colores'],
+    ['appearance','Ambiente','Elige un tema diseñado'],
     ['planning','Planificación','Horario y autonomía'],
     ['notifications','Notificaciones','Recordatorios y segundo plano'],
     ['focus','Focus y sonido','Sesiones, música y alarmas'],
@@ -3081,7 +2869,8 @@ function renderSettings(main) {
   navigation.append(element('span','eyebrow','PREFERENCIAS'));
   sections.forEach(([id,label,description]) => {
     const item=button('', 'settings-section', 'settings-nav-item'+(state.settingsSection===id?' active':''), {section:id});
-    item.append(element('strong','',label),element('small','',description));
+    const icons={profile:'actions/profiles.png',appearance:'interface/settings.png',planning:'navigation/calendar.png',notifications:'notifications/task-reminder.png',focus:'focus/timer.png',data:'actions/export.png',shortcuts:'interface/search.png',profiles:'actions/profiles.png'};
+    const copy=element('span','settings-item-copy');copy.append(element('strong','',label),element('small','',description));item.append(iconImage(icons[id],'','settings-item-icon'),copy);
     if(state.settingsSection===id)item.setAttribute('aria-current','page');
     navigation.append(item);
   });
@@ -3094,18 +2883,18 @@ function renderSettings(main) {
     form.append(field('Nombre',input('name','Nombre del perfil','text',state.profile.name)));
     const age=input('age','Edad en años','number',state.profile.age==null?'':state.profile.age);age.min='1';age.max='120';age.step='1';
     form.append(field('Edad (opcional)',age),element('p','small-note','La edad adapta algunas sugerencias. No se guarda fecha de nacimiento.'));
-    form.append(field('Color del avatar',input('color','','color',state.profile.color)));
+    form.append(input('color','','hidden',state.profile.color));
     form.append(element('span','field-label','Avatar'));
     buildAvatarPicker(form,state.profile.avatarId||'profile-1');
     const previewRow=element('div','profile-avatar-preview-row');
     const preview=element('div','profile-avatar profile-avatar-preview','');preview.setAttribute('aria-hidden','true');
     previewRow.append(preview,element('span','muted','Vista previa del perfil'));form.append(previewRow);updateProfilePreview(form);
-    form.append(button('Personalizar toda la interfaz','open-appearance','button secondary'));
+    form.append(button('Elegir ambiente','open-appearance','button secondary'));
     form.append(field('Movimiento de la interfaz',select('motionEnabled',[
       {value:'true',label:'Activado — transiciones sutiles'},
       {value:'false',label:'Reducido — menos movimiento'}
     ],String(state.profile.preferences.motionEnabled!==false))));
-    form.append(element('p','small-note','Para cambiar los temas claros, oscuros y las paletas, abre Apariencia.'));
+    
     form.append(actionIconButton('Guardar cambios','submit-form','save.png','button primary'));
     panel.append(form);
   } else if(state.settingsSection==='appearance'){
@@ -3241,13 +3030,11 @@ async function handleSubmit(form) {
       const profile=createProfile(data.name,'#27856b',age);profile.avatarId=isImageAvatar(data.avatarId)?data.avatarId:'profile-1';
       profile.preferences.theme=['classic','warm','sky','playful'].includes(data.theme)?data.theme:getDefaultThemeForAge(age);
       profile.color=/^#[0-9a-f]{6}$/i.test(data.color)?data.color:'#27856b';
-      // Honor choices made in the profile wizard in the new appearance engine.
-      profile.preferences.appearancePalette=appearanceDefaults(profile).appearancePalette;
-      profile.preferences.appearancePalettes={light:profile.preferences.appearancePalette,dark:profile.preferences.appearancePalette};
-      profile.preferences.appearanceColors.accent=profile.color.toLowerCase()==='#27856b' ? '' : profile.color.toLowerCase();
-      profile.preferences.appearanceColorsByMode={
-        light:{...profile.preferences.appearanceColors},dark:{...profile.preferences.appearanceColors}
-      };
+      const preset=Appearance.presetId(data.preset);
+      profile.preferences.appearancePalette=preset;
+      profile.preferences.appearancePalettes={light:preset,dark:preset};
+      profile.preferences.appearanceColors={};
+      profile.preferences.appearanceColorsByMode={light:{},dark:{}};
       state.snapshot.profiles.push(profile);
       focusAudioController.stopAll();
       stopFocusTicker();
@@ -3883,14 +3670,8 @@ root.addEventListener('click', async event => {
   if (action === 'appearance-reset') {
     const form=target.closest('form[data-form="profile-appearance-settings"]');
     if (!form) return;
-    const defaults=appearanceDefaults(state.profile);
     const editScheme=form.querySelector('[name="appearanceEditScheme"]').value;
-    form.querySelector('[name="appearancePalette"]').value=defaults.appearancePalettes[editScheme];
-    appearanceColorFields.forEach(([key]) => {
-      form.querySelector('[name="custom-'+key+'"]').checked=false;
-    });
-    form.querySelector('[name="appearanceIconTone"]').value='automatic';
-    form.querySelector('[name="appearanceIconBackgroundCustom"]').checked=false;
+    form.querySelector('[name="appearancePalette"]').value=editScheme==='dark'?'studio-ink':'studio-paper';
     applyAppearanceSelection(form);
     return;
   }
@@ -3957,16 +3738,17 @@ root.addEventListener('click', async event => {
     const overlay=element('div','profile-modal-backdrop');overlay.dataset.profileModal='true';
     const dialog=element('section','profile-modal');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','new-profile-title');
     const form=element('form','form-card profile-modal-form');form.dataset.form='profile-create';
-    const title=element('h2','','Vamos a crear tu espacio');title.id='new-profile-title';form.append(title,element('p','muted','Primero te conoceremos un poquito y después podrás personalizarlo.'));
-    const one=element('div','profile-wizard-step');one.dataset.profileStep='1';one.append(element('h3','','1. ¿Cómo te llamas?'),field('Nombre del perfil',input('name','Escribe un nombre','text','')));
-    const age=input('age','Tu edad','number','');age.min='1';age.max='120';age.step='1';one.append(field('Edad (opcional)',age),element('p','small-note','Si la indicas, adaptaremos algunas sugerencias y el estilo inicial. No pedimos tu fecha de nacimiento.'));
-    const two=element('div','profile-wizard-step');two.dataset.profileStep='2';two.hidden=true;two.append(element('h3','','2. ¡Elige tu foto!'),element('p','muted','Puedes cambiarla cuando quieras desde los ajustes del perfil.'));buildAvatarPicker(two,'profile-1');
-    const three=element('div','profile-wizard-step');three.dataset.profileStep='3';three.hidden=true;three.append(element('h3','','3. Dale tu estilo'));
-    three.append(field('Estilo visual',select('theme',[{value:'playful',label:'Colorido — alegre y dinámico'},{value:'sky',label:'Cielo — azul y tranquilo'},{value:'warm',label:'Cálido — tonos suaves'},{value:'classic',label:'Clásico — limpio y equilibrado'}],'playful')),field('Color de acento',input('color','','color','#27856b')));
-    const previewRow=element('div','profile-avatar-preview-row'),preview=element('div','profile-avatar profile-avatar-preview','');preview.setAttribute('aria-hidden','true');previewRow.append(preview,element('span','muted','Así se verá tu perfil'));three.append(previewRow);
-    const actions=element('div','form-actions profile-wizard-actions');actions.append(button('Cancelar','cancel-new-profile','button secondary'),button('Atrás','profile-wizard-back','button secondary',{step:'2'}),button('Siguiente','profile-wizard-next','button primary'),button('Crear mi perfil','submit-form','button primary'));
-    form.append(one,two,three,actions);dialog.append(form);overlay.append(dialog);root.append(overlay);
-    $('[data-action="profile-wizard-back"]',form).hidden=true;$('[data-action="submit-form"]',form).hidden=true;
+    const title=element('h2','','Tu nuevo espacio');title.id='new-profile-title';form.append(title,element('p','muted','Elige cómo quieres que se vea tu espacio.'));
+    dialog.classList.add('curated-profile-dialog');form.classList.add('curated-profile-create');
+    const layout=element('div','curated-profile-layout'),identity=element('div','curated-profile-identity'),avatars=element('div','curated-profile-avatars');
+    const preview=element('div','profile-avatar profile-avatar-preview');preview.setAttribute('aria-hidden','true');identity.append(preview,field('Nombre del perfil',input('name','Mi espacio','text','')));
+    const age=input('age','Opcional','number','');age.min='1';age.max='120';age.step='1';identity.append(field('Edad (opcional)',age),element('p','small-note','Se usa únicamente para adaptar sugerencias.'));
+    avatars.append(element('h3','','Elige un avatar'));buildAvatarPicker(avatars,'profile-1');layout.append(identity,avatars);form.append(layout);
+    const themes=element('div','curated-profile-themes');themes.append(element('h3','','Tu ambiente'));
+    const choices=element('div','curated-profile-swatches');
+    Appearance.PRESETS.forEach((p,i)=>{const label=element('label','curated-profile-swatch');const radio=element('input');radio.type='radio';radio.name='preset';radio.value=p.id;radio.checked=i===0;const swatch=element('span','curated-swatch');swatch.style.background='linear-gradient(135deg,'+p.light[4]+','+p.light[5]+')';label.append(radio,swatch,element('span','',p.name));choices.append(label);});
+    themes.append(choices);form.append(themes,input('color','','hidden','#27856b'));
+    const actions=element('div','form-actions profile-wizard-actions');actions.append(button('Cancelar','cancel-new-profile','button secondary'),button('Crear mi perfil','submit-form','button primary'));form.append(actions);dialog.append(form);overlay.append(dialog);root.append(overlay);
     updateProfilePreview(form);$('input[name="name"]',form).focus();
   }
   if (action === 'quick-task') {
@@ -4587,13 +4369,7 @@ root.addEventListener('input', event => {
     if (event.target.name==='appearanceMode') {
       refreshAppearanceEditor(appearanceForm,appearanceScheme(event.target.value));
     }
-    const key=appearanceColorFields.find(([name])=>event.target.name==='appearance-'+name)?.[0];
-    if (key) appearanceForm.querySelector('[name="custom-'+key+'"]').checked=true;
-    if (event.target.name==='appearanceIconColor')
-      appearanceForm.querySelector('[name="appearanceIconTone"]').value='custom';
-    if (event.target.name==='appearanceIconBackgroundColor')
-      appearanceForm.querySelector('[name="appearanceIconBackgroundCustom"]').checked=true;
-    applyAppearanceSelection(appearanceForm);
+        applyAppearanceSelection(appearanceForm);
     return;
   }
   if (event.target.closest('[data-profile-modal]')) event.target.closest('[data-profile-modal]').dataset.dirty='true';

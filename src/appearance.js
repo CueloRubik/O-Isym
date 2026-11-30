@@ -119,6 +119,36 @@
       }
     };
   };
+  const PRESETS = [
+    {id:'studio-paper',name:'Papelería',description:'Albaricoque, lavanda y miel',light:['#f7ede7','#fff7ef','#eee4f5','#a64c46','#dcb6ea','#e8b77d'],dark:['#241e2b','#302839','#30263b','#edb7ac','#836caa','#a46f55']},
+    {id:'studio-forest',name:'Menta',description:'Salvia, turquesa y limón',light:['#e9f3ed','#f5fbf4','#dcece7','#326f60','#a6dcd2','#e4d99d'],dark:['#192b29','#233936','#203632','#a1ddc6','#427b83','#8f9462']},
+    {id:'ocean',name:'Brisa',description:'Azul cielo, lila y espuma',light:['#eaf0fc','#f4f8ff','#e1e6f8','#415bb2','#b8c6ff','#a8dfd7'],dark:['#19243e','#252f4a','#202943','#b0c2ff','#6658a4','#437e8f']},
+    {id:'rose',name:'Coral',description:'Rosa, melocotón y frambuesa',light:['#faecee','#fff5f4','#f4dfe8','#a44369','#f0b1c5','#f6c5a6'],dark:['#35232e','#412c3c','#352637','#f3b2cc','#a86189','#a57865']},
+    {id:'studio-ink',name:'Tinta',description:'Índigo, cian y violeta',light:['#e9eff7','#f3f7ff','#e1e5f1','#425d99','#b0bcec','#92d0db'],dark:['#151c32','#202a45','#1b233a','#b4c8ff','#5855a3','#367f94']},
+    {id:'studio-rain',name:'Lluvia',description:'Lavanda, gris y azul niebla',light:['#f0ebf7','#faf6ff','#e8e1f2','#765397','#c6b1ed','#a9cce8'],dark:['#292339','#382f49','#30273f','#d7b8f6','#8762ad','#527eae']}
+  ];
+  const legacyPreset={forest:'studio-forest',sage:'studio-forest',citrus:'studio-forest',aurora:'studio-forest',midnight:'studio-ink',graphite:'studio-ink',cobalt:'ocean',glacier:'ocean',slate:'studio-rain',orchid:'studio-rain',lavender:'studio-rain',plum:'rose',coral:'rose',ember:'studio-paper',sand:'studio-paper',amber:'studio-paper'};
+  const presetId=id=>PRESETS.some(p=>p.id===id)?id:(legacyPreset[id]||'studio-paper');
+  function presetPreferences(p={},systemDark=false){
+    const mode=['light','dark','system'].includes(p.appearanceMode)?p.appearanceMode:'light';
+    const scheme=mode==='dark'||mode==='system'&&systemDark?'dark':'light';
+    const palettes={light:presetId(p.appearancePalettes?.light||p.appearancePalette),dark:presetId(p.appearancePalettes?.dark||p.appearancePalette)};
+    return {...p,appearanceMode:mode,appearancePalette:palettes[scheme],appearancePalettes:palettes,appearanceColors:{},appearanceColorsByMode:{light:{},dark:{}},appearanceIconMode:'vector',appearanceIconVariant:'duotone',appearanceIconTone:'automatic',appearanceIconBackground:'none',appearanceIconColorsByMode:{light:'',dark:''},appearanceIconBackgroundColorsByMode:{light:'',dark:''},appearanceCardStyle:'soft',appearanceDensity:'comfortable',appearanceRadius:'soft'};
+  }
+  function presetTokens(preferences={},systemDark=false){
+    const p=presetPreferences(preferences,systemDark),dark=p.appearanceMode==='dark'||p.appearanceMode==='system'&&systemDark;
+    const selected=PRESETS.find(t=>t.id===p.appearancePalette), c=selected[dark?'dark':'light'];
+    const result=makeTokens({...p,appearanceColorsByMode:{light:{page:c[0],surface:c[1],sidebar:c[2],accent:c[3]},dark:{page:c[0],surface:c[1],sidebar:c[2],accent:c[3]}}},systemDark);
+    const v=result.vars;
+    Object.assign(v,{'--studio-glow-a':c[4],'--studio-glow-b':c[5],'--studio-field':blend(c[1],c[0],.42),'--studio-edge':blend(c[1],v['--text'],dark?.12:.09),'--studio-primary-end':blend(c[3],dark?'#ffffff':'#20233e',.16),'--studio-highlight':blend(c[1],c[4],dark?.16:.25),'--studio-highlight-b':blend(c[1],c[5],dark?.13:.28),'--studio-panel-shadow':dark?'0 12px 28px #09071645':'0 9px 28px #51477313'});
+    return result;
+  }
+  function applyPreset(target,documentRoot,preferences,systemDark){
+    const p=presetPreferences(preferences,systemDark),r=presetTokens(p,systemDark);
+    apply(target,documentRoot,p,systemDark);
+    for(const el of [documentRoot,target])if(el){el.dataset.studioTheme=r.palette;for(const [k,v] of Object.entries(r.vars))el.style.setProperty(k,v);}
+    return r;
+  }
   function apply(target, documentRoot, preferences, systemDark) {
     const result = makeTokens(preferences, systemDark);
     for (const el of [documentRoot, target]) {
@@ -136,5 +166,5 @@
     }
     return result;
   }
-  return { PALETTES, findPalette, validHex, contrast, makeTokens, apply };
+  return { PALETTES, PRESETS, presetId, presetPreferences, presetTokens, applyPreset, findPalette, validHex, contrast, makeTokens, apply };
 });
