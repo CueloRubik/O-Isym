@@ -588,6 +588,15 @@ const buildAvatarPicker = (parent, selectedId='profile-1') => {
   parent.append(grid);return grid;
 };
 
+function experiencePicker(value='auto',locked=false,ageInput=null){
+  const box=element('section','experience-picker');box.append(element('h3','','Experiencia'));
+  const options=element('div','experience-options');options.setAttribute('role','group');options.setAttribute('aria-label','Experiencia predeterminada');
+  const note=element('p','','');const choices=[['auto','Automática','Según la edad','navigation/calendar.png'],['standard','O-Isym','Organización completa','navigation/tasks.png'],['kids','Isym Kids','Espacio infantil','navigation/activities.png']];
+  for(const [id,label,detail,glyph] of choices){const item=element('label','experience-choice'),radio=element('input');radio.type='radio';radio.name='experience';radio.value=id;radio.checked=id===value;radio.disabled=locked;item.append(radio,iconImage(glyph,'','experience-icon'),element('strong','',label),element('small','',detail));options.append(item);}
+  const refresh=()=>{const age=Number(ageInput?.value);note.textContent=locked?'El control familiar protege esta experiencia.':age>=1&&age<=12?'Para esta edad se recomienda Isym Kids.':'Puedes elegir el espacio que prefieras.';};
+  ageInput?.addEventListener('input',refresh);refresh();box.append(options,note);return box;
+}
+
 function buildShell() {
   root.replaceChildren();
   const skipLink = element('a', 'skip-link', 'Saltar al contenido');
@@ -697,7 +706,7 @@ function updateShell() {
     profileSelect.append(option);
   });
   profileSelect.value = state.profile.id;
-  profileSelect.disabled=window.OIsymKids?.active(state)===true;
+  profileSelect.disabled=window.OIsymKids?.canSwitch(state)===false;
   const profileBox = $('.profile-switcher');
   let avatar = $('.profile-avatar', profileBox);
   if (!avatar) { avatar = element('div', 'profile-avatar'); profileBox.insertBefore(avatar, profileSelect); }
@@ -741,7 +750,7 @@ function updateShell() {
   else (renderers[state.view] || renderToday)(main);
   if (!window.OIsymKids?.active(state)&&(state.showTaskForm || state.editingTaskId)) renderSharedTaskDialog(main);
   window.OIsymStudio?.sync(main, state.profile.id);
-  window.OIsymDesk?.enhance(main,{profile:state.profile,today:localDate(),date:state.selectedDate,apply:async(item,category,mode,date)=>{
+  window.OIsymDesk?.enhance(main,{profile:state.profile,today:localDate(),date:state.selectedDate,setDate:date=>{if(window.OIsymPlanning.validDate(date)){state.selectedDate=date;state.calendarDate=new Date(date+'T12:00:00');}},apply:async(item,category,mode,date)=>{
     if(window.OIsymKids?.active(state))return false;
     if(!await flushAppearanceChanges())return false;
     if(!window.OIsymPlanning.validDate(date))return false;
@@ -2832,7 +2841,7 @@ function openProfileEditor(profile) {
   const preview=element('div','profile-avatar profile-avatar-preview');preview.setAttribute('aria-hidden','true');identity.append(preview,field('Nombre del perfil',input('name','Nombre','text',profile.name)));
   const age=input('age','Edad (opcional)','number',profile.age==null?'':profile.age);age.min='1';age.max='120';age.step='1';
   identity.append(field('Edad (opcional)',age),element('p','small-note','No se guarda fecha de nacimiento.'));
-  avatars.append(element('h3','','Avatar'));buildAvatarPicker(avatars,profile.avatarId || 'profile-1');identityLayout.append(identity,avatars);form.append(identityLayout);
+  avatars.append(element('h3','','Avatar'));buildAvatarPicker(avatars,profile.avatarId || 'profile-1');identityLayout.append(identity,avatars);form.append(identityLayout,experiencePicker(profile.experience||'auto',!!profile.kids?.parent?.pin,age));
   form.append(input('color','','hidden',profile.color));
   
   const preferences=element('details','profile-advanced-preferences');
@@ -3052,7 +3061,7 @@ async function handleSubmit(form) {
       const previousProfileId = state.profile.id;
       const ageText=String(data.age||'').trim();if(ageText&&(!Number.isInteger(Number(ageText))||Number(ageText)<1||Number(ageText)>120))throw new Error('La edad debe estar entre 1 y 120 años.');
       const age=ageText?Number(ageText):null;
-      const profile=createProfile(data.name,'#27856b',age);profile.avatarId=isImageAvatar(data.avatarId)?data.avatarId:'profile-1';
+      const profile=createProfile(data.name,'#27856b',age);profile.experience=['auto','standard','kids'].includes(data.experience)?data.experience:'auto';profile.kids.enabled=profile.experience==='kids';profile.avatarId=isImageAvatar(data.avatarId)?data.avatarId:'profile-1';
       profile.preferences.theme=['classic','warm','sky','playful'].includes(data.theme)?data.theme:getDefaultThemeForAge(age);
       profile.color=/^#[0-9a-f]{6}$/i.test(data.color)?data.color:'#27856b';
       const preset=Appearance.presetId(data.preset);
@@ -3089,6 +3098,7 @@ async function handleSubmit(form) {
       if(name.length>60)throw new Error('El nombre admite hasta 60 caracteres.');
       if(state.snapshot.profiles.length>=50)throw new Error('Has alcanzado el máximo de 50 perfiles.');
       const copy=createProfile(name,source.color,source.age);
+      copy.experience=source.experience||'auto';copy.kids.enabled=copy.experience==='kids';
       copy.avatarId=source.avatarId;
       copy.preferences={...copy.preferences,...source.preferences};
       copy.tasks=[];copy.activities=[];copy.goals=[];copy.focusSessions=[];copy.activeFocus=null;copy.legacyImportedAt=null;
@@ -3112,6 +3122,8 @@ async function handleSubmit(form) {
       const nextProfile = normalizeProfile({
         ...current,
         name,
+        experience: !current.kids?.parent?.pin&&['auto','standard','kids'].includes(data.experience)?data.experience:current.experience,
+        kids: {...window.OIsymKidsCore.normalize(current.kids),enabled: !current.kids?.parent?.pin&&['auto','standard','kids'].includes(data.experience)?data.experience==='kids':current.kids?.enabled===true},
         age: ageText ? Number(ageText) : null,
         color: /^#[0-9a-f]{6}$/i.test(data.color || '') ? data.color : current.color,
         avatarId: isImageAvatar(data.avatarId) ? data.avatarId : current.avatarId,
@@ -3231,12 +3243,12 @@ async function handleSubmit(form) {
       const saved=await save();
       if(!saved){restoreProfile();state.editingActivityId=editingId;state.showActivityForm=true;return;}
       state.editingActivityId=null;state.showActivityForm=false;
-      showToast('Actividad actualizada.');
+      window.OIsymDesk?.showSaved();showToast('Actividad actualizada.');
     } else if (form.dataset.form === 'activity') {
       state.profile.activities.unshift(createActivity(data));
       const saved=await save();
       if(!saved){restoreProfile();state.showActivityForm=true;return;}
-      state.showActivityForm=false;
+      state.showActivityForm=false;window.OIsymDesk?.showSaved();
       showToast('Actividad creada.');
     } else if (form.dataset.form === 'goal-edit') {
       const editingId=state.editingGoalId;
@@ -3417,7 +3429,7 @@ root.addEventListener('click', async event => {
   if (!target) return;
   const action = target.dataset.action;
   if(window.OIsymKids?.active(state)&&!(action==='toggle-sidebar'||action==='navigate'&&String(target.dataset.view).startsWith('kids-')||state.view==='kids-focus'&&target.closest('.kids-focus-layout')&&['focus-start','focus-break','focus-toggle','focus-stop','focus-retry-save'].includes(action)))return;
-  if(action==='enable-kids'){if(!await flushAppearanceChanges())return;const prior=cloneActiveProfile();state.profile.kids={...window.OIsymKidsCore.normalize(state.profile.kids),enabled:true};if(!await save()){restoreActiveProfile(prior);return;}window.OIsymKids.enter(state);updateShell();return;}
+  if(action==='enable-kids'){if(!await flushAppearanceChanges())return;const prior=cloneActiveProfile();state.profile.experience='kids';state.profile.kids={...window.OIsymKidsCore.normalize(state.profile.kids),enabled:true};if(!await save()){restoreActiveProfile(prior);return;}window.OIsymKids.enter(state);updateShell();return;}
   if (state.focusFinishing && ['focus-start', 'focus-break', 'focus-toggle', 'focus-stop', 'focus-reset', 'focus-retry-save'].includes(action)) return;
   const id = target.dataset.id;
   if (/^ideas-(note|activity)-(create|duplicate|delete|color)$/.test(action) && state.ideaViewportSaveTimer && !await flushIdeaChanges()) return;
@@ -3772,8 +3784,8 @@ root.addEventListener('click', async event => {
     dialog.classList.add('curated-profile-dialog');form.classList.add('curated-profile-create');
     const layout=element('div','curated-profile-layout'),identity=element('div','curated-profile-identity'),avatars=element('div','curated-profile-avatars');
     const preview=element('div','profile-avatar profile-avatar-preview');preview.setAttribute('aria-hidden','true');identity.append(preview,field('Nombre del perfil',input('name','Mi espacio','text','')));
-    const age=input('age','Opcional','number','');age.min='1';age.max='120';age.step='1';identity.append(field('Edad (opcional)',age),element('p','small-note','Se usa únicamente para adaptar sugerencias.'));
-    avatars.append(element('h3','','Elige un avatar'));buildAvatarPicker(avatars,'profile-1');layout.append(identity,avatars);form.append(layout);
+    const age=input('age','Opcional','number','');age.min='1';age.max='120';age.step='1';identity.append(field('Edad (opcional)',age),element('p','small-note','Se usa para recomendar la experiencia y adaptar sugerencias.'));
+    avatars.append(element('h3','','Elige un avatar'));buildAvatarPicker(avatars,'profile-1');layout.append(identity,avatars);form.append(layout,experiencePicker('auto',false,age));
     const themes=element('div','curated-profile-themes');themes.append(element('h3','','Tu ambiente'));
     const choices=element('div','curated-profile-swatches');
     Appearance.PRESETS.forEach((p,i)=>{const label=element('label','curated-profile-swatch');const radio=element('input');radio.type='radio';radio.name='preset';radio.value=p.id;radio.checked=i===0;const swatch=element('span','curated-swatch');swatch.style.background='linear-gradient(135deg,'+p.light[4]+','+p.light[5]+')';label.append(radio,swatch,element('span','',p.name));choices.append(label);});
@@ -4481,7 +4493,7 @@ root.addEventListener('change', async event => {
   if (event.target.closest('[data-profile-modal]')) event.target.closest('[data-profile-modal]').dataset.dirty='true';
   if ((event.target.name === 'avatarId' || event.target.name === 'color') && (event.target.closest('[data-profile-modal]') || event.target.closest('form[data-form="profile-settings"]'))) updateProfilePreview(event.target.closest('form'));
   if (event.target.id === 'profile-select') {
-    if(window.OIsymKids?.active(state)){event.target.value=state.profile.id;return;}
+    if(window.OIsymKids?.canSwitch(state)===false){event.target.value=state.profile.id;return;}
     const profileId = event.target.value;
     if (!await flushAppearanceChanges()) { event.target.value=state.profile.id; return; }
     if (!await flushIdeaChanges()) { event.target.value = state.profile.id; return; }
@@ -4494,6 +4506,7 @@ root.addEventListener('change', async event => {
       window.oisym?.focusAlarms?.cancel().catch(() => {});
       const nextProfile = state.snapshot.profiles.find(item => item.id === profileId);
       state.profile = normalizeProfile(nextProfile);
+      state.view='today';state.selectedProfileId=profileId;
       state.snapshot.activeProfileId = profileId;
       if (!await save()) {
         restoreActiveProfile(previousProfile);
