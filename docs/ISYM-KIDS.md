@@ -12,3 +12,6 @@ Basado en la incidencia #5 y docs/ROADMAP.md de planning/oisym-roadmap. No se mo
 - Pendiente: revisión visual en Catalina, seguridad con cuentas del SO, miniacademia, contenidos multimedia, itinerarios educativos y gestión familiar multiperfil con cuentas separadas. No declarar una implementación de seguridad parental robusta hasta verificar ese modelo.
 
 Segunda revisión: galería de ambientes con ilustraciones diferenciadas, botón para volver a Kids desde el escritorio autorizado, gestión del plan por fecha y prueba de desbloqueo del PIN. La navegación normal conserva tres grupos visibles; el menú infantil es exclusivo del modo Kids.
+
+## Kids 2
+Focus infantil usa el motor y persistencia de sesiones existente, cinco duraciones de 5 a 25 minutos, descanso de cinco minutos, cuatro escenarios locales y música existente. Interfaz con cuatro accesos principales, Brain Start desde Mi día, Familia apartado, contadores iconográficos y llama de animación breve (días acumulados). Ocho ambientes, cuatro gratuitos, sin modificar saldo ni premios antiguos. No se dan monedas por duración de uso, rachas o descansos. Verificación visual de Catalina pendiente.

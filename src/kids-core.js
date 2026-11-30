@@ -13,7 +13,7 @@ const groups=[
 ];
 const CATEGORIES=groups.map(([id,name,icon,minutes,color,eligible])=>({id,name,icon,minutes,color,eligible}));
 const CATALOG=groups.flatMap(([category,name,icon,minutes,color,eligible,names])=>names.split('|').map((title,i)=>({id:category+'-'+(i+1),title,category,minutes,eligible,icon,color})));
-const REWARDS=[{id:'comet',name:'Cometa violeta',cost:3,color:'#8264c9',symbol:'comet'},{id:'garden',name:'Jardín de menta',cost:5,color:'#459b82',symbol:'garden'},{id:'sunset',name:'Cielo de durazno',cost:7,color:'#d78c57',symbol:'sunset'},{id:'ocean',name:'Océano de colores',cost:9,color:'#4e8bc4',symbol:'ocean'}];
+const REWARDS=[{id:'comet',name:'Cometa violeta',cost:3,color:'#8264c9',symbol:'comet'},{id:'garden',name:'Jardín de menta',cost:5,color:'#459b82',symbol:'garden'},{id:'sunset',name:'Cielo de durazno',cost:7,color:'#d78c57',symbol:'sunset'},{id:'ocean',name:'Océano de colores',cost:9,color:'#4e8bc4',symbol:'ocean'},{id:'lavender',name:'Cielo lavanda',cost:0,color:'#8f73c0',symbol:'lavender'},{id:'lagoon',name:'Laguna turquesa',cost:0,color:'#51a8aa',symbol:'lagoon'},{id:'peach',name:'Tarde de miel',cost:0,color:'#d9a153',symbol:'peach'},{id:'meadow',name:'Pradera fresca',cost:0,color:'#7ca85c',symbol:'meadow'}];
 const datePattern=/^\d{4}-\d{2}-\d{2}$/;
 const validDate=x=>typeof x==='string'&&datePattern.test(x)&&Number.isFinite(Date.parse(x+'T12:00:00'));
 const str=(x,n=140)=>typeof x==='string'?x.trim().slice(0,n):'';

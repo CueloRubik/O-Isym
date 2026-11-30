@@ -627,7 +627,7 @@ function buildShell() {
     });
     group.append(list); nav.append(group);
   };
-  addGroup('ISYM KIDS', [['kids-home','Mi día','navigation/today.png'],['kids-catalog','Explorar','navigation/activities.png'],['kids-brain','Brain Start','navigation/goals.png'],['kids-rewards','Mi colección','navigation/dashboard.png'],['kids-family','Familia','actions/profiles.png']]);
+  addGroup('ISYM KIDS', [['kids-home','Mi día','navigation/today.png'],['kids-focus','Focus','focus/timer.png'],['kids-catalog','Explorar','navigation/activities.png'],['kids-rewards','Premios','navigation/dashboard.png'],['kids-brain','Brain Start','navigation/goals.png'],['kids-family','Familia','actions/profiles.png']]);
   addGroup('PLANIFICAR', [
     ['today', 'Hoy', 'navigation/today.png'],
     ['calendar', 'Calendario', 'navigation/calendar.png'],
@@ -712,7 +712,7 @@ function updateShell() {
   $('#topbar-date').textContent = dateLabel(localDate(), { weekday: 'short', day: 'numeric', month: 'long' });
   const viewNames = { today: 'Hoy', calendar: 'Calendario', tasks: 'Tareas',
     activities: 'Actividades', goals: 'Objetivos', planner: 'Pizarrones',
-    focus: 'Focus', insights: 'Estadísticas', profiles: 'Perfiles', settings: 'Ajustes', 'kids-home':'Mi día','kids-catalog':'Explorar','kids-brain':'Brain Start','kids-rewards':'Mi colección','kids-family':'Familia' };
+    focus: 'Focus', insights: 'Estadísticas', profiles: 'Perfiles', settings: 'Ajustes', 'kids-home':'Mi día','kids-focus':'Focus','kids-catalog':'Explorar','kids-brain':'Brain Start','kids-rewards':'Mi colección','kids-family':'Familia' };
   $('#topbar-view-name').textContent = viewNames[state.view] || 'Hoy';
   $('#topbar-inbox').textContent = getUnscheduledTasks(state.profile).length + ' sin programar';
   const shell = $('.workspace-shell');
@@ -736,7 +736,7 @@ function updateShell() {
     calendar: renderCalendar, planner: renderPlanner, focus: renderFocus,
     goals: renderGoals, insights: renderInsights, settings: renderSettings, profiles: renderProfiles
   };
-  if(window.OIsymKids?.active(state))window.OIsymKids.render(main,{state,save,updateShell,showToast,createTask,localDate,iconImage});
+  if(window.OIsymKids?.active(state))window.OIsymKids.render(main,{state,save,updateShell,showToast,createTask,localDate,iconImage,music:FOCUS_MUSIC_CATALOG,remaining:getFocusRemainingSeconds,saveBlocked:isFocusSaveBlocked(),startTicker:startFocusTicker,stopTicker:stopFocusTicker});
   else (renderers[state.view] || renderToday)(main);
   if (!window.OIsymKids?.active(state)&&(state.showTaskForm || state.editingTaskId)) renderSharedTaskDialog(main);
   window.OIsymStudio?.sync(main, state.profile.id);
@@ -3391,7 +3391,7 @@ root.addEventListener('click', async event => {
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const action = target.dataset.action;
-  if(window.OIsymKids?.active(state)&&!(action==='toggle-sidebar'||action==='navigate'&&String(target.dataset.view).startsWith('kids-')))return;
+  if(window.OIsymKids?.active(state)&&!(action==='toggle-sidebar'||action==='navigate'&&String(target.dataset.view).startsWith('kids-')||state.view==='kids-focus'&&target.closest('.kids-focus-layout')&&['focus-start','focus-break','focus-toggle','focus-stop','focus-retry-save'].includes(action)))return;
   if(action==='enable-kids'){if(!await flushAppearanceChanges())return;const prior=cloneActiveProfile();state.profile.kids={...window.OIsymKidsCore.normalize(state.profile.kids),enabled:true};if(!await save()){restoreActiveProfile(prior);return;}window.OIsymKids.enter(state);updateShell();return;}
   if (state.focusFinishing && ['focus-start', 'focus-break', 'focus-toggle', 'focus-stop', 'focus-reset', 'focus-retry-save'].includes(action)) return;
   const id = target.dataset.id;
@@ -4016,12 +4016,13 @@ root.addEventListener('click', async event => {
     const task = taskById(taskId);
     const activityId = $('#focus-activity')?.value || (task ? task.activityId : null);
     const activity = activityById(activityId);
-    const requestedMinutes = clampNumber($('#focus-duration')?.value, 5, 180, getSuggestedFocusMinutes(state.profile, taskId, activityId));
+    const childFocus=window.OIsymKids?.active(state)===true;
+    const requestedMinutes = clampNumber($('#focus-duration')?.value, 5, childFocus?25:180, childFocus?15:getSuggestedFocusMinutes(state.profile, taskId, activityId));
     if ($('#focus-duration') && (!$('#focus-duration').value || Number($('#focus-duration').value) < 5 || Number($('#focus-duration').value) > 180)) {
       return showToast('Elige una duración entre 5 y 180 minutos.', 'error');
     }
-    state.profile.preferences.focusEndAlarmEnabled = $('.focus-panel input[name="focusEndAlarmEnabled"]')?.checked !== false;
-    state.profile.preferences.focusNotifications = $('.focus-panel input[name="focusNotifications"]')?.checked !== false;
+    if(!childFocus){state.profile.preferences.focusEndAlarmEnabled = $('.focus-panel input[name="focusEndAlarmEnabled"]')?.checked !== false;
+    state.profile.preferences.focusNotifications = $('.focus-panel input[name="focusNotifications"]')?.checked !== false;}
     stopFocusMusicPreview(); stopFocusAlarmPlayback();
     const now = new Date().toISOString();
     const previousProfile = cloneActiveProfile();
@@ -4035,7 +4036,7 @@ root.addEventListener('click', async event => {
     stopFocusMusicPreview(); stopFocusAlarmPlayback();
     const now = new Date().toISOString();
     const previousProfile = cloneActiveProfile();
-    state.profile.activeFocus = { taskId: null, activityTitle: '', isBreak: true, startedAt: now, sessionStartedAt: now, pausedAt: null, elapsedBeforePause: 0, durationSeconds: state.profile.preferences.breakMinutes * 60 };
+    state.profile.activeFocus = { taskId: null, activityTitle: '', isBreak: true, startedAt: now, sessionStartedAt: now, pausedAt: null, elapsedBeforePause: 0, durationSeconds: (window.OIsymKids?.active(state)?5:state.profile.preferences.breakMinutes) * 60 };
     if (!await save()) { restoreActiveProfile(previousProfile); updateShell(); return; }
     syncFocusNotificationSchedule(); startFocusMusic(); updateShell();
   }
@@ -4490,7 +4491,7 @@ root.addEventListener('change', async event => {
     const task = taskById(event.target.value);
     const activityControl = $('#focus-activity');
     if (activityControl) activityControl.value = task?.activityId || '';
-    updateFocusDurationSuggestion();
+    if(!window.OIsymKids?.active(state))updateFocusDurationSuggestion();
   }
   if (event.target.id === 'focus-activity') updateFocusDurationSuggestion();
   if (event.target.name === 'focusEndAlarmEnabled' || event.target.name === 'focusNotifications') {
