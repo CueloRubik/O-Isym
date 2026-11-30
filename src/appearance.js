@@ -6,6 +6,10 @@
   // Each palette works in both light and dark mode. These are color schemes,
   // not copies of tasks, profile data or preference collections.
   const PALETTES = [
+    {"id":"studio-paper","name":"Papelería cálida","light":"#a85835","dark":"#e7ae83","base":"#28231f","page":"#f4f0e9","surface":"#fffaf3","sidebar":"#eae3d9"},
+    {"id":"studio-forest","name":"Bosque suave","light":"#487c64","dark":"#a8d1b6","base":"#1e2b27","page":"#eff3ed","surface":"#f9fcf7","sidebar":"#e2eae0"},
+    {"id":"studio-ink","name":"Noche tinta","light":"#486c90","dark":"#97c4ec","base":"#17232e","page":"#edf1f6","surface":"#f9fbff","sidebar":"#e1e7ef"},
+    {"id":"studio-rain","name":"Lluvia urbana","light":"#79609b","dark":"#c6b3e7","base":"#292633","page":"#f1eff5","surface":"#faf8fc","sidebar":"#e7e3ed"},
     { id: 'forest', name: 'Bosque', light: '#27856b', dark: '#74d9b3', base: '#15251e' },
     { id: 'ocean', name: 'Océano', light: '#236da8', dark: '#75baff', base: '#121f35' },
     { id: 'midnight', name: 'Medianoche', light: '#39578a', dark: '#95b7ff', base: '#121827' },
@@ -25,7 +29,7 @@
     { id: 'plum', name: 'Ciruela', light: '#80456c', dark: '#e3a3cc', base: '#2c1b2c' },
     { id: 'glacier', name: 'Glaciar', light: '#347f9e', dark: '#87d4ee', base: '#152733' }
   ];
-  const findPalette = id => PALETTES.find(p => p.id === id) || PALETTES[0];
+  const findPalette = id => PALETTES.find(p => p.id === id) || PALETTES.find(p=>p.id==='forest');
   const validHex = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const hex = values => '#' + values.map(value => Math.round(Math.min(255, Math.max(0, value))).toString(16).padStart(2, '0')).join('');
@@ -53,9 +57,9 @@
     const palette = findPalette(preferences.appearancePalettes?.[scheme] || preferences.appearancePalette);
     const custom = preferences.appearanceColorsByMode?.[scheme] || preferences.appearanceColors || {};
     const override = (field, fallback) => validHex(custom[field]) ? custom[field].toLowerCase() : fallback;
-    const pageBase = dark ? blend(palette.base, '#080e19', .28) : blend('#f6f9fc', palette.light, .028);
+    const pageBase = dark ? blend(palette.base, '#080e19', .18) : (palette.page || blend('#f7f6f2', palette.light, .035));
     const page = override('page', pageBase);
-    const surface = override('surface', dark ? blend(palette.base, '#263444', .34) : '#ffffff');
+    const surface = override('surface', dark ? blend(palette.base, '#263444', .24) : (palette.surface || '#ffffff'));
     const text = readable(custom.text, surface, '#f5f8fb', '#172735');
     const contrastAdjusted = validHex(custom.text) && text.toLowerCase() !== custom.text.toLowerCase();
     const accent = override('accent', dark ? palette.dark : palette.light);
@@ -65,7 +69,7 @@
     const line = override('border',blend(surface, text, dark ? .20 : .115));
     const muted = readable(custom.muted || blend(text, surface, dark ? .27 : .35), surface, '#d1e0ed', '#4c5d6e', 4.5);
     const alt = blend(surface, page, .46);
-    const nav = override('sidebar',blend(surface, page, dark ? .48 : .40));
+    const nav = override('sidebar',!dark&&palette.sidebar?palette.sidebar:blend(surface,page,dark?.65:.75));
     const sidebarText = readable(text,nav,'#f5f8fb','#172735',4.5);
     const sidebarMuted = readable(blend(sidebarText,nav,.23),nav,'#d0dbe6','#405268',4.5);
     const sidebarActive=blend(nav,accent,dark?.26:.15);

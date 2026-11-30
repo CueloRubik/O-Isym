@@ -1023,7 +1023,8 @@ function renderTaskList(parent, tasks, options = {}) {
     check.dataset.id = task.id;
     check.setAttribute('aria-label', task.status === 'done' ? 'Reabrir tarea' : 'Completar tarea');
     const content = element('div', 'task-content');
-    content.append(element('strong', task.status === 'done' ? 'completed' : '', task.title));
+    const taskTitle=button('','edit-task','compact-task-title',{id:task.id});
+    taskTitle.append(element('strong',task.status==='done'?'completed':'',task.title));content.append(taskTitle);
     const meta = element('div', 'task-meta');
     const activity = activityById(task.activityId);
     if (task.scheduledDate) meta.append(element('span', 'meta-chip schedule-date-chip', 'Programada · ' + dateLabel(task.scheduledDate, { weekday: 'short', day: 'numeric', month: 'short' })));
@@ -1044,13 +1045,14 @@ function renderTaskList(parent, tasks, options = {}) {
     if (task.description) meta.append(element('span', 'task-description', task.description));
     content.append(meta);
     const actions = element('div', 'task-actions');
-    if (task.status === 'pending') actions.append(button(task.scheduledDate ? 'Mover' : 'Programar',
-      'plan-task', 'button secondary small task-plan-action', { id: task.id }));
-    actions.append(actionIconButton('Editar', 'edit-task', 'edit.png', 'button secondary small', { id: task.id }));
+    const plan=task.status==='pending'?button(task.scheduledDate?'Mover':'Programar','plan-task','task-menu-choice task-plan-action',{id:task.id}):null;
     const menu = element('details', 'task-action-menu');
-    const trigger = element('summary', 'task-menu-trigger', 'Opciones');
+    const trigger = element('summary', 'task-menu-trigger', '');
+    trigger.append(window.OIsymIcons?.glyph('more',document,'ui-icon') || element('span','','⋯'));
     trigger.setAttribute('aria-label', 'Opciones de ' + task.title);
     const choices = element('div', 'task-menu-choices');
+    if(plan)choices.append(plan);
+    choices.append(button('Editar','edit-task','task-menu-choice',{id:task.id}));
     choices.append(button(task.locked ? 'Desbloquear' : 'Bloquear',
       'task-action-lock', 'task-menu-choice', { id: task.id }));
     if (task.status === 'pending') choices.append(button('Mover al día siguiente',
@@ -1193,7 +1195,6 @@ function renderTasks(main) {
   const header=element('div','view-heading-row');
   header.append(heading('Tareas','Todo lo que quieres hacer, en un solo lugar.','navigation/tasks.png'));
   const create=button('+ Nueva tarea','new-task','button primary');create.id='task-create-button';
-  header.append(create);main.append(header);
   const toolbar = element('div', 'toolbar task-toolbar');
   const filter = select('task-filter', [
     { value: 'inbox', label: 'Bandeja de entrada' }, { value: 'active', label: 'Pendientes' }, { value: 'all', label: 'Todas' }, { value: 'done', label: 'Completadas' }
@@ -1205,7 +1206,7 @@ function renderTasks(main) {
   search.setAttribute('aria-label', 'Buscar tareas por nombre o notas');
   const searchWrap = element('label', 'search-field');
   searchWrap.append(iconImage('interface/search.png', '', 'search-icon'), search);
-  toolbar.append(iconImage('tasks/filter.png', '', 'filter-icon'), filter, searchWrap);
+  toolbar.append(searchWrap, filter, create);
   main.append(toolbar);
   const list = card('tasks-results-card');
   list.id = 'tasks-results';
@@ -2730,7 +2731,7 @@ function renderFocus(main) {
   });
   stats.append(statsGrid);
   main.append(stats);
-  const history = card();
+  const history = card('compact-focus-history');
   history.append(heading('Sesiones recientes', 'Tu historial de concentración.'));
   sessions.slice(0, 8).forEach(session => {
     const row = element('div', 'history-row');
@@ -2814,7 +2815,7 @@ function renderInsights(main) {
   });
   main.append(metrics);
 
-  const week = card();
+  const week = card('compact-week-chart');
   week.append(heading('Actividad de la semana', 'Tareas completadas por día. Las barras se ajustan a tu propia semana.'));
   const dailyCounts = days.map(day => state.profile.tasks.filter(task => task.status === 'done' && task.completedAt && task.completedAt.slice(0, 10) === day).length);
   const maxTasks = Math.max(1, ...dailyCounts);
@@ -2831,7 +2832,7 @@ function renderInsights(main) {
   const insightGrid=element('div','insights-grid');
   insightGrid.append(week);
 
-  const focusCard = card();
+  const focusCard = card('compact-week-chart');
   focusCard.append(heading('Tiempo de concentración', 'Minutos registrados en cada día de esta semana.'));
   const dailyFocus = days.map(day => Math.round(weekSessions.filter(session => session.endedAt.slice(0, 10) === day).reduce((sum, session) => sum + Math.max(0, Number(session.durationSeconds) || 0), 0) / 60));
   const maxFocus = Math.max(1, ...dailyFocus);
@@ -2847,7 +2848,7 @@ function renderInsights(main) {
   });
   insightGrid.append(focusCard);
 
-  const distribution = card();
+  const distribution = card('compact-distribution');
   distribution.append(heading('Actividades de enfoque', 'Dónde se ha concentrado tu tiempo durante los últimos 30 días.'));
   const cutoff = shiftDate(today, -29);
   const recentSessions = validSessions.filter(session => session.endedAt.slice(0, 10) >= cutoff && session.endedAt.slice(0, 10) <= today);
@@ -2880,7 +2881,7 @@ function renderInsights(main) {
   overview.append(element('p', 'muted', dueText));
   overview.append(element('p', 'muted', activeGoals.length + ' objetivo(s) activo(s). Puedes ajustar tus planes cuando cambien tus prioridades.'));
   overview.append(element('p', 'small-note', 'Las estadísticas son información, no una calificación. Descansar y dejar espacio libre también forma parte de una buena organización.'));
-  main.append(overview);
+  insightGrid.append(overview);
 }
 function renderProfiles(main) {
   const profiles = state.snapshot.profiles || [];

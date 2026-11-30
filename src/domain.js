@@ -7,7 +7,7 @@ const AUTONOMY_MODES = ['manual', 'suggested', 'hybrid', 'automatic'];
 const AVATAR_IDS = ['initials', 'leaf', 'book', 'compass', 'spark', 'wave', ...Array.from({ length: 18 }, (_, index) => 'profile-' + (index + 1))];
 const THEME_IDS = ['classic', 'warm', 'sky', 'playful'];
 const APPEARANCE_MODES = ['light', 'dark', 'system'];
-const APPEARANCE_PALETTES = ['forest','ocean','midnight','aurora','orchid','lavender','rose','ember','sand','citrus','slate','graphite','cobalt','sage','coral','amber','plum','glacier'];
+const APPEARANCE_PALETTES = ['studio-paper','studio-forest','studio-ink','studio-rain','forest','ocean','midnight','aurora','orchid','lavender','rose','ember','sand','citrus','slate','graphite','cobalt','sage','coral','amber','plum','glacier'];
 const APPEARANCE_COLOR_KEYS = ['accent','page','surface','text','sidebar','field','border','muted'];
 const APPEARANCE_DENSITIES = ['comfortable','compact'];
 const APPEARANCE_RADII = ['soft','rounded','square'];
@@ -105,9 +105,9 @@ function createProfile(name, color = '#27856b', age = null) {
       focusMusicVolume: 35,
       theme: getDefaultThemeForAge(age),
       appearanceMode: 'light',
-      appearancePalette: legacyPalette(getDefaultThemeForAge(age)),
+      appearancePalette: 'studio-paper',
       appearanceColors: normalizeAppearanceColors(undefined, color),
-      appearancePalettes: normalizePalettes(null,legacyPalette(getDefaultThemeForAge(age))),
+      appearancePalettes: {light:'studio-paper',dark:'studio-ink'},
       appearanceColorsByMode: normalizeColorsByMode(null,undefined,color),
       appearanceDensity: 'comfortable',
       appearanceRadius: 'soft',

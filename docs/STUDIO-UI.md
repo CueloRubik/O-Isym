@@ -9,3 +9,7 @@ Referencias: https://developer.apple.com/design/human-interface-guidelines/sideb
 Validar manualmente en Catalina: ventanas estrechas, temas claros y oscuros, sesión activa y en pausa, alarmas, música, salida Escape, persistencia. No se modifica la versión ni los instaladores.
 
 Segunda revisión: iconos de navegación vectoriales redibujados, estilo bicolor por defecto y microinteracciones; referencia adicional https://help.opera.com/en/latest/browser-window/ y https://www.opera.com/gx/features/workspaces .
+
+## Compact Studio v2
+
+Cambio estructural: navegación y barra superior fijas; desplazamiento localizado cuando el contenido excede el espacio. Tareas: título editable y menú contextual. Pizarrones: lienzo flexible y herramientas agrupadas. Focus: escena a la izquierda y ajustes básicos a la derecha; audio avanzado e historial emergentes. Estadísticas: gráficas semanales de columnas, métricas integradas. Cuatro paletas nuevas, con Papelería cálida y Noche tinta como valores iniciales para perfiles nuevos; no se sobrescriben colores personalizados existentes. Se preservan datos, acciones y compatibilidad con Electron 28. Validación visual en Catalina pendiente.

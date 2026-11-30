@@ -116,3 +116,133 @@ html[data-scheme] .workspace-main .card .history-row{border-radius:0}
 html[data-scheme] .workspace-main .studio-focus-stage .focus-clock{font-weight:600}
 @media(prefers-reduced-motion:reduce){html[data-scheme] .workspace-main .card .task-row .task-check{transition:none}}
 .reduce-motion .task-check{transition:none!important}
+
+/* Compact Studio: one viewport, content regions rather than a scrolling shell. */
+html[data-scheme] .compact-studio{height:100vh;overflow:hidden}
+html[data-scheme] .compact-studio .workspace-shell{height:100vh;min-height:0;overflow:hidden;align-items:stretch}
+html[data-scheme] .compact-studio .workspace{height:100%;min-height:0;overflow:hidden}
+html[data-scheme] .compact-studio .workspace-sidebar{height:100%;min-height:0;position:relative;overflow:auto;scrollbar-width:thin;padding:14px 9px 8px;width:190px;flex-basis:190px}
+html[data-scheme] .compact-studio .workspace-shell.is-sidebar-collapsed .workspace-sidebar{width:64px;flex-basis:64px;padding:14px 6px}
+html[data-scheme] .compact-studio .workspace-brand{padding:0 8px 9px}
+html[data-scheme] .compact-studio .workspace-sidebar .profile-switcher{padding:6px 7px}
+html[data-scheme] .compact-studio .workspace-navigation{margin-top:9px;gap:10px}
+html[data-scheme] .compact-studio .navigation-group{gap:3px}
+html[data-scheme] .compact-studio .navigation-group-items{gap:1px}
+html[data-scheme] .compact-studio .workspace-sidebar .nav-item{min-height:37px;padding:4px 9px;gap:10px}
+html[data-scheme] .compact-studio .workspace-sidebar .nav-item.active:before{top:9px;height:19px}
+html[data-scheme] .compact-studio .workspace-sidebar .nav-icon-image{width:23px;height:23px;flex-basis:23px}
+html[data-scheme] .compact-studio .sidebar-bottom{margin-top:auto;padding-top:8px}
+html[data-scheme] .compact-studio .sidebar-note{font-size:10px;padding-top:7px}
+html[data-scheme] .compact-studio .workspace-topbar{position:relative;top:auto;min-height:49px;height:49px;flex:0 0 49px;padding:5px 16px;background:var(--surface);gap:8px}
+html[data-scheme] .compact-studio .topbar-today,html[data-scheme] .compact-studio .topbar-calendar,html[data-scheme] .compact-studio .topbar-inbox{display:none}
+html[data-scheme] .compact-studio .workspace-main{flex:1 1 auto;min-height:0;max-width:none;width:100%;padding:15px 20px;gap:12px;overflow:auto;overscroll-behavior:contain}
+html[data-scheme] .compact-studio .workspace-main h1{font-size:22px;line-height:1.2;margin:0}
+html[data-scheme] .compact-studio .workspace-main h2{font-size:16px}
+html[data-scheme] .compact-studio .workspace-main .section-heading{margin:0 0 8px;gap:3px}
+html[data-scheme] .compact-studio .workspace-main .section-heading p{font-size:11px;line-height:1.35}
+html[data-scheme] .compact-studio .workspace-main .button.secondary{border-color:transparent;box-shadow:none;background:var(--surface-soft)}
+html[data-scheme] .compact-studio .workspace-main .button.secondary:hover{background:var(--ui-hover)}
+html[data-scheme] .compact-studio .workspace-main .button{min-height:32px;padding:6px 10px}
+html[data-scheme] .compact-studio .workspace-main .card:not(.focus-card):not(.welcome-card):not(.ideas-board-card):not(.calendar-card):not(.calendar-detail-card):not(.form-card){box-shadow:none}
+html[data-scheme] .compact-studio .workspace-main .card :is(.task-row,.inbox-row,.history-row,.week-line,.suggestion,.chart-line){border:0;border-bottom:1px solid var(--line);background:transparent;box-shadow:none;border-radius:0;padding:8px 3px;min-height:35px}
+html[data-scheme] .compact-studio .workspace-main .card :is(.task-row,.inbox-row,.history-row,.week-line,.suggestion,.chart-line):last-child{border-bottom:0}
+html[data-scheme] .compact-studio .task-content{min-width:0}
+.compact-task-title{display:block;max-width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.compact-task-title:hover strong{text-decoration:underline;text-underline-offset:3px}
+html[data-scheme] .compact-studio .workspace-main .task-meta{gap:5px;line-height:1.3}
+html[data-scheme] .compact-studio .workspace-main .task-meta .meta-chip{border:0;background:transparent;padding:0 4px;font-size:10px}
+html[data-scheme] .compact-studio .workspace-main .task-meta .task-description{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-basis:100%;font-size:11px}
+html[data-scheme] .compact-studio .workspace-main .task-menu-trigger{width:32px;min-height:30px;padding:3px;display:grid;place-items:center;border:0;background:transparent;box-shadow:none;list-style:none}
+.task-menu-trigger::-webkit-details-marker,.compact-pop-trigger::-webkit-details-marker{display:none}
+html[data-scheme] .compact-studio .workspace-main .task-menu-choices{z-index:16;min-width:160px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #0002}
+html[data-scheme] .compact-studio .workspace-main .task-menu-choices .task-plan-action{display:block}
+html[data-scheme] .compact-studio .workspace-main .task-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:9px;justify-content:flex-start;min-height:36px;padding:0;border:0;background:transparent;box-shadow:none}
+html[data-scheme] .compact-studio .task-toolbar .search-field{flex:1;min-width:100px;max-width:none;width:auto}
+html[data-scheme] .compact-studio .task-toolbar select{flex:0 1 180px;min-width:105px;width:180px;height:36px}
+html[data-scheme] .compact-studio .task-toolbar .button{white-space:nowrap}
+html[data-scheme] .compact-studio .workspace-main[data-view="tasks"] .tasks-results-card{flex:1;min-height:0;overflow:visible;padding:0;background:transparent;border:0}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] .welcome-card{padding:13px 17px;column-gap:16px;gap:3px}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] .today-hero-actions{margin-top:4px}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] .today-overview{padding-bottom:6px;flex:none}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] .today-metric{padding:3px 10px}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-grid{gap:18px;flex:1;min-height:0;grid-template-columns:minmax(0,1.3fr) minmax(230px,.9fr)}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] :is(.dashboard-main,.dashboard-side){display:flex;gap:10px;min-height:0;overflow:auto;padding-right:4px}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] .focus-card{min-height:130px;padding:13px;flex:none}
+html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-main>.card,html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-side>.card:not(.focus-card){padding:0 0 9px}
+html[data-scheme] .compact-studio .workspace-main[data-view="focus"]{overflow:hidden}
+html[data-scheme] .compact-studio .workspace-main[data-view="focus"]>.section-heading{display:none}
+html[data-scheme] .compact-studio .workspace-main .focus-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,29%);gap:16px;flex:1;min-height:0;margin:0;padding:0;align-items:stretch}
+html[data-scheme] .compact-studio .workspace-main .studio-focus-stage{min-height:0;height:100%;padding:35px 12px;gap:6px}
+html[data-scheme] .compact-studio .workspace-main .studio-focus-stage .focus-clock{font-size:clamp(64px,9vw,125px)}
+html[data-scheme] .compact-studio .workspace-main .studio-focus-stage .button{min-height:34px;padding:7px 11px;color:white;background:#273335d9;border:1px solid #ffffff40}
+html[data-scheme] .compact-studio .workspace-main .studio-focus-stage .button.primary{background:white;color:#26342e}
+html[data-scheme] .compact-studio .focus-panel>.center-text{display:none}
+.compact-focus-rail{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow:visible;padding:0 2px}
+.compact-focus-rail h2{font-size:14px;margin:0 0 6px}
+.compact-focus-fields,.compact-focus-sound{display:grid;gap:5px}
+html[data-scheme] .compact-studio .compact-focus-rail .field{width:100%;margin:0;gap:3px}
+html[data-scheme] .compact-studio .compact-focus-rail .field-label{font-size:10px}
+html[data-scheme] .compact-studio .compact-focus-rail .input{min-height:31px;padding:5px 8px;font-size:12px}
+.compact-secondary-note{display:none}
+.compact-focus-scenes .studio-scene-gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.compact-focus-scenes .studio-scene-choice{gap:2px;padding:3px;font-size:10px;line-height:1.15}
+.compact-focus-scenes .studio-scene-thumb{height:43px}
+.compact-focus-extra{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.compact-pop{position:relative;min-width:0;flex:none}
+.compact-pop-trigger{display:flex;align-items:center;justify-content:center;min-height:32px;cursor:pointer;padding:6px 10px;list-style:none;border-radius:var(--ui-radius-control);background:var(--surface-soft);color:var(--text);font-size:12px;font-weight:650;white-space:nowrap}
+.compact-pop-trigger:after{content:"";width:5px;height:5px;border-bottom:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-left:8px;margin-top:-3px}
+.compact-pop[open]>.compact-pop-trigger{background:var(--accent-soft)}
+.compact-pop-body{position:absolute;z-index:25;top:calc(100% + 5px);right:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:170px;padding:8px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;box-shadow:0 9px 30px #0003;max-height:65vh;overflow:auto}
+.compact-pop:not([open])>.compact-pop-body{display:none}
+.compact-focus-extra .compact-pop-body{top:auto;bottom:calc(100% + 6px);width:min(430px,65vw);max-height:68vh}
+html[data-scheme] .compact-studio .compact-pop-body :is(.focus-music-settings,.focus-alarm-settings,.focus-stats,.compact-focus-history){width:100%;max-width:none;min-width:0;margin:0;padding:10px;box-shadow:none;border:0;background:transparent}
+html[data-scheme] .compact-studio .compact-pop-body .focus-alarm-pattern{grid-template-columns:1fr}
+html[data-scheme] .compact-studio .compact-board-editor{overflow:hidden;gap:7px;padding:9px 12px}
+html[data-scheme] .compact-studio .compact-board-editor .ideas-canvas-header{flex:none;flex-direction:row;align-items:center;margin:0;gap:8px}
+.compact-board-editor .ideas-canvas-title{min-width:0}
+.compact-board-editor .ideas-canvas-title h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px!important}
+.compact-board-editor .ideas-canvas-title p{display:none}
+html[data-scheme] .compact-studio .compact-board-editor .ideas-library-header-actions{display:flex;flex-wrap:nowrap;gap:5px}
+html[data-scheme] .compact-studio .compact-board-editor .ideas-canvas-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:5px;margin:0;padding:2px 0;border:0;box-shadow:none;background:transparent;flex:none}
+html[data-scheme] .compact-studio .compact-board-editor .ideas-tool-group{border:0;padding:0;gap:4px;flex-wrap:nowrap;width:auto}
+html[data-scheme] .compact-studio .compact-board-editor .ideas-tool-group .button{min-height:31px;padding:4px 7px;font-size:11px;white-space:nowrap}
+.compact-board-editor .compact-icon-action{width:32px;min-width:32px;padding:3px!important;justify-content:center}
+.compact-board-editor .compact-icon-action .button-label{display:none}
+.compact-board-editor .compact-pop-body{left:0;right:auto}
+.compact-board-editor .ideas-canvas-filter-tools{display:flex!important;flex-direction:column;align-items:stretch;gap:5px;padding:3px!important;border:0!important;box-shadow:none!important;background:transparent!important;width:245px;min-width:0}
+.compact-board-editor .ideas-canvas-filter-tools>*{width:100%!important;min-width:0!important}
+.compact-board-editor .compact-pop-body .ideas-tool-group{flex-direction:column;align-items:stretch}
+.compact-board-editor .ideas-help-panel{width:250px;white-space:normal;font-size:12px}
+html[data-scheme] .compact-studio .compact-board-editor .ideas-canvas-viewport{flex:1;min-height:0;height:auto;width:100%;margin:0;border:1px solid var(--line);border-radius:var(--ui-radius-control);background-color:var(--surface);background-image:radial-gradient(var(--line) .8px,transparent .8px)}
+html[data-scheme] .compact-studio .compact-board-editor .ideas-canvas-hint{font-size:10px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+html[data-scheme] .compact-studio .workspace-main[data-view="insights"] .metrics-grid{gap:0;flex:none;border-bottom:1px solid var(--line);padding:0 0 9px}
+html[data-scheme] .compact-studio .workspace-main[data-view="insights"] .metric-card{padding:7px 13px;background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none}
+html[data-scheme] .compact-studio .workspace-main[data-view="insights"] .metric-card:last-child{border-right:0}
+html[data-scheme] .compact-studio .workspace-main[data-view="insights"] .insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:12px 20px}
+html[data-scheme] .compact-studio .workspace-main[data-view="insights"] .insights-grid>.card{padding:8px 0;background:transparent;border:0;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line)}
+.compact-plot{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;height:140px;align-items:stretch;padding:3px 0}
+html[data-scheme] .compact-studio .workspace-main .card .compact-column{display:grid;grid-template-columns:1fr;grid-template-rows:17px minmax(0,1fr) 18px;gap:4px;align-items:end;text-align:center;border:0;padding:0;min-height:0;font-size:10px}
+.compact-column .chart-track{display:flex;align-items:flex-end;width:100%;height:100%;border-radius:5px;background:var(--surface-soft);overflow:hidden}
+.compact-column .chart-fill{border-radius:5px 5px 0 0;background:var(--accent);min-height:0}
+.compact-column strong{font-size:11px}
+.compact-column>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-scheme] .compact-studio .workspace-main .compact-distribution .chart-line{padding:5px 0}
+html[data-scheme] .compact-studio .workspace-main .activity-catalog-card,html[data-scheme] .compact-studio .workspace-main .goal-list-card,html[data-scheme] .compact-studio .workspace-main .goal-summary-card{background:transparent;border:0;padding:5px 0;box-shadow:none}
+html[data-scheme] .compact-studio .workspace-main :is(.activity-row,.goal-row){border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;padding:9px 0}
+html[data-scheme] .compact-studio .workspace-main .goal-row .button-group{gap:6px}
+html[data-scheme] .compact-studio .workspace-main .calendar-layout{gap:12px;min-height:0;flex:1}
+html[data-scheme] .compact-studio .workspace-main .calendar-card{padding:7px;background:transparent;border:0;box-shadow:none}
+html[data-scheme] .compact-studio .workspace-main .calendar-grid{gap:4px}
+html[data-scheme] .compact-studio .workspace-main .calendar-day{min-height:clamp(48px,9vh,82px);gap:3px;padding:6px;background:var(--surface);border:0;box-shadow:none}
+html[data-scheme] .compact-studio .workspace-main .calendar-day.is-selected{background:var(--accent-soft);outline:1px solid var(--accent)}
+html[data-scheme] .compact-studio .workspace-main .calendar-detail-card{position:relative;top:auto;min-height:0;max-height:100%;overflow:auto;background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:none;padding:8px 12px}
+html[data-scheme] .compact-studio .workspace-main .settings-layout{min-height:0;flex:1;gap:15px}
+html[data-scheme] .compact-studio .workspace-main :is(.settings-navigation,.settings-panel){box-shadow:none;border:0;background:transparent;padding:8px}
+html[data-scheme] .compact-studio .workspace-main .settings-panel{overflow:auto;min-height:0}
+html[data-scheme] .compact-studio .workspace-main .settings-form{background:transparent;box-shadow:none;border:0;padding:0}
+html[data-scheme] .compact-studio.studio-immersive .workspace-main .focus-panel{display:flex;grid-template-columns:none;height:100vh}
+html[data-scheme] .compact-studio.studio-immersive .workspace-main .studio-focus-stage .focus-clock{font-size:clamp(88px,16vw,215px)}
+html[data-scheme] .compact-studio.studio-immersive .workspace-main{padding:0!important}
+@media(max-height:650px){.compact-focus-rail{gap:6px;overflow:auto}.compact-focus-scenes .studio-scene-thumb{height:33px}.compact-focus-extra{margin-top:0}}
+@media(max-width:850px){html[data-scheme] .compact-studio .workspace-main{padding:11px 13px}html[data-scheme] .compact-studio .workspace-main .focus-panel{grid-template-columns:minmax(0,1fr) minmax(190px,34%)}html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-grid{grid-template-columns:minmax(0,1fr)}html[data-scheme] .compact-studio .workspace-main[data-view="today"] :is(.dashboard-main,.dashboard-side){overflow:visible}html[data-scheme] .compact-studio .workspace-main[data-view="today"] .dashboard-grid{display:flex;flex-direction:column}}
+@media(max-width:720px){html[data-scheme] .compact-studio .workspace-shell{flex-direction:column}html[data-scheme] .compact-studio .workspace-shell .workspace-sidebar,html[data-scheme] .compact-studio .workspace-shell.is-sidebar-collapsed .workspace-sidebar{width:100%;height:auto;flex:0 0 auto;overflow:visible;padding:4px}html[data-scheme] .compact-studio .workspace{flex:1;min-height:0;height:auto}html[data-scheme] .compact-studio .workspace-main[data-view="focus"]{overflow:auto}html[data-scheme] .compact-studio .workspace-main .focus-panel{display:flex;min-height:auto}html[data-scheme] .compact-studio .workspace-main .studio-focus-stage{min-height:290px;height:290px}html[data-scheme] .compact-studio.studio-immersive .workspace-main .studio-focus-stage{height:100vh;min-height:0}}
