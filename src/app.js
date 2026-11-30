@@ -5,7 +5,7 @@ const {
  } = window.OIsymDomain;
 const Appearance = window.OIsymAppearance;
 const prefersDark = () => Boolean(window.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
-const applyProfileAppearance = () => Appearance.apply(root,document.documentElement,state.profile?.preferences || {},prefersDark());
+const applyProfileAppearance = () => Appearance.applyPreset(root,document.documentElement,state.profile?.preferences || {},prefersDark());
 const appearanceColorFields = [
   ['accent','Acento','Botones, enlaces y selección','--accent'],
   ['page','Fondo','Fondo general de la aplicación','--page'],
@@ -35,251 +35,39 @@ const appearanceDefaults = profile => {
 };
 const appearanceDraft = form => {
   const saved=state.profile.preferences;
-  const mode=form.querySelector('[name="appearanceMode"]:checked')?.value || 'light';
-  const scheme=form.querySelector('[name="appearanceEditScheme"]')?.value || appearanceScheme(mode);
-  const palettes={...(saved.appearancePalettes || {light:saved.appearancePalette,dark:saved.appearancePalette})};
-  const colorsByMode=JSON.parse(JSON.stringify(saved.appearanceColorsByMode || {light:saved.appearanceColors,dark:saved.appearanceColors}));
-  const colors={};
-  appearanceColorFields.forEach(([key])=>{
-    colors[key]=form.querySelector('[name="custom-'+key+'"]')?.checked ?
-      form.querySelector('[name="appearance-'+key+'"]')?.value || '' : '';
-  });
-  palettes[scheme]=form.querySelector('[name="appearancePalette"]')?.value || palettes[scheme] || 'forest';
-  colorsByMode[scheme]=colors;
-  const actualScheme=appearanceScheme(mode);
-  const iconTone=form.querySelector('[name="appearanceIconTone"]')?.value || 'automatic';
-  const iconColors={...(saved.appearanceIconColorsByMode || {light:'',dark:''})};
-  const iconBackgrounds={...(saved.appearanceIconBackgroundColorsByMode || {light:'',dark:''})};
-  if (iconTone==='custom') iconColors[scheme]=form.querySelector('[name="appearanceIconColor"]')?.value || '';
-  iconBackgrounds[scheme]=form.querySelector('[name="appearanceIconBackgroundCustom"]')?.checked
-    ? (form.querySelector('[name="appearanceIconBackgroundColor"]')?.value || '') : '';
-  return {
-    appearanceMode:mode, appearancePalette:palettes[actualScheme],
-    appearanceColors:{...colorsByMode[actualScheme]},
-    appearancePalettes:palettes, appearanceColorsByMode:colorsByMode,
-    appearanceDensity:form.querySelector('[name="appearanceDensity"]')?.value || 'comfortable',
-    appearanceRadius:form.querySelector('[name="appearanceRadius"]')?.value || 'soft',
-    appearanceIconMode:form.querySelector('[name="appearanceIconMode"]')?.value || 'vector',
-    appearanceIconVariant:form.querySelector('[name="appearanceIconVariant"]')?.value || 'outline',
-    appearanceIconTone:iconTone,
-    appearanceIconBackground:form.querySelector('[name="appearanceIconBackground"]')?.value || 'none',
-    appearanceIconColorsByMode:iconColors,
-    appearanceIconBackgroundColorsByMode:iconBackgrounds,
-    appearanceCardStyle:form.querySelector('[name="appearanceCardStyle"]')?.value || 'elevated'
-  };
+  const mode=form.querySelector('[name="appearanceMode"]:checked')?.value||'light';
+  const scheme=form.querySelector('[name="appearanceEditScheme"]').value;
+  const next=Appearance.presetPreferences({...saved,appearanceMode:mode},prefersDark());
+  next.appearancePalettes[scheme]=Appearance.presetId(form.querySelector('[name="appearancePalette"]').value);
+  const actual=appearanceScheme(mode);next.appearancePalette=next.appearancePalettes[actual];
+  const {appearanceMode,appearancePalette,appearancePalettes,appearanceColors,appearanceColorsByMode,appearanceDensity,appearanceRadius,appearanceIconMode,appearanceIconVariant,appearanceIconTone,appearanceIconBackground,appearanceIconColorsByMode,appearanceIconBackgroundColorsByMode,appearanceCardStyle}=next;
+  return {appearanceMode,appearancePalette,appearancePalettes,appearanceColors,appearanceColorsByMode,appearanceDensity,appearanceRadius,appearanceIconMode,appearanceIconVariant,appearanceIconTone,appearanceIconBackground,appearanceIconColorsByMode,appearanceIconBackgroundColorsByMode,appearanceCardStyle};
 };
-function refreshAppearanceEditor(form, scheme) {
-  if (!form) return;
-  const selected=scheme === 'dark' ? 'dark' : 'light';
-  form.querySelector('[name="appearanceEditScheme"]').value=selected;
-  form.querySelectorAll('.appearance-edit-option').forEach(node=>{
-    node.setAttribute('aria-pressed',String(node.dataset.scheme===selected));
-  });
-  const prefs=state.profile.preferences;
-  const fallback=appearanceDefaults(state.profile);
-  form.querySelector('[name="appearancePalette"]').value=prefs.appearancePalettes?.[selected] || prefs.appearancePalette || fallback.appearancePalette;
-  const colors=prefs.appearanceColorsByMode?.[selected] || prefs.appearanceColors || fallback.appearanceColors;
-  const tokens=Appearance.makeTokens({...prefs,appearanceMode:selected},prefersDark()).vars;
-  for (const [key,,,token] of appearanceColorFields) {
-    form.querySelector('[name="custom-'+key+'"]').checked=Boolean(colors[key]);
-    form.querySelector('[name="appearance-'+key+'"]').value=colors[key] || tokens[token];
-  }
-  const iconColor=prefs.appearanceIconColorsByMode?.[selected] || '';
-  const iconBackground=prefs.appearanceIconBackgroundColorsByMode?.[selected] || '';
-  form.querySelector('[name="appearanceIconColor"]').value=iconColor || tokens['--ui-icon-color'];
-  form.querySelector('[name="appearanceIconBackgroundColor"]').value=iconBackground || tokens['--ui-icon-tile'];
-  form.querySelector('[name="appearanceIconBackgroundCustom"]').checked=Boolean(iconBackground);
-  updateAppearancePreview(form);
+function refreshAppearanceEditor(form,scheme){
+ if(!form)return;
+ const selected=scheme==='dark'?'dark':'light',p=Appearance.presetPreferences(state.profile.preferences,prefersDark());
+ form.querySelector('[name="appearanceEditScheme"]').value=selected;
+ form.querySelector('[name="appearancePalette"]').value=p.appearancePalettes[selected];
+ updateAppearancePreview(form);
 }
-function updateAppearancePreview(form) {
-  if (!form || form.dataset.form !== 'profile-appearance-settings') return;
-  const draft=appearanceDraft(form);
-  const editScheme=form.querySelector('[name="appearanceEditScheme"]').value;
-  const result=Appearance.makeTokens({...draft,appearanceMode:editScheme},prefersDark());
-  const tokens=result.vars;
-  const preview=form.querySelector('.appearance-preview');
-  if (preview) {
-    const properties={
-      '--preview-icon-color':tokens['--ui-icon-color'],
-      '--preview-icon-tile':tokens['--ui-icon-tile'],
-      '--preview-page':tokens['--page'],'--preview-surface':tokens['--surface'],
-      '--preview-text':tokens['--text'],'--preview-muted':tokens['--muted'],
-      '--preview-line':tokens['--line'],'--preview-accent':tokens['--accent'],
-      '--preview-accent-text':tokens['--ui-accent-text'],
-      '--preview-sidebar':tokens['--ui-sidebar'],'--preview-sidebar-text':tokens['--ui-sidebar-text'],
-      '--preview-field':tokens['--ui-field'],'--preview-field-text':tokens['--ui-field-text']
-    };
-    Object.entries(properties).forEach(([key,value])=>preview.style.setProperty(key,value));
-  }
-  form.querySelectorAll('.appearance-palette-button').forEach(item=>{
-    item.setAttribute('aria-pressed',String(item.dataset.palette===draft.appearancePalettes[editScheme]));
-    const option=Appearance.makeTokens({appearanceMode:editScheme,appearancePalette:item.dataset.palette},prefersDark()).vars;
-    const values={
-      '--palette-page':option['--page'],'--palette-surface':option['--surface'],
-      '--palette-ink':option['--text'],'--palette-muted':option['--muted'],
-      '--palette-accent':option['--accent'],'--palette-accent-text':option['--ui-accent-text'],
-      '--palette-line':option['--line']
-    };
-    Object.entries(values).forEach(([key,value])=>item.style.setProperty(key,value));
-  });
-  const warning=form.querySelector('.appearance-contrast-note');
-  if (warning) {
-    warning.classList.toggle('warning',result.contrastAdjusted);
-    const other=editScheme===appearanceScheme(draft.appearanceMode);
-    warning.textContent=result.contrastAdjusted ?
-      'El color de texto elegido se ajusta para que pueda leerse.' :
-      other ? 'Los cambios se ven inmediatamente y se guardan automáticamente.' :
-      'Estás personalizando el otro modo. Su apariencia se aplicará cuando lo actives.';
-  }
+function updateAppearancePreview(form){
+ if(!form||form.dataset.form!=='profile-appearance-settings')return;
+ const draft=appearanceDraft(form),scheme=form.querySelector('[name="appearanceEditScheme"]').value;
+ const v=Appearance.presetTokens({...draft,appearanceMode:scheme},prefersDark()).vars;
+ const preview=form.querySelector('.appearance-preview');
+ if(preview)for(const [key,token] of Object.entries({'accent':'--accent','surface':'--surface','page':'--page','text':'--text','sidebar':'--ui-sidebar','glow-a':'--studio-glow-a','glow-b':'--studio-glow-b'}))preview.style.setProperty('--preview-'+key,v[token]);
+ form.querySelectorAll('.appearance-palette-button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.palette===draft.appearancePalettes[scheme]));const t=Appearance.presetTokens({appearanceMode:scheme,appearancePalette:b.dataset.palette}).vars;for(const [key,token] of Object.entries({'page':'--page','surface':'--surface','ink':'--text','accent':'--accent','sidebar':'--ui-sidebar','glow-a':'--studio-glow-a','glow-b':'--studio-glow-b'}))b.style.setProperty('--palette-'+key,t[token]);});
 }
-function renderAppearanceSettings(panel) {
-  const saved=state.profile.preferences;
-  const form=element('form','form-card settings-form appearance-form');
-  form.dataset.form='profile-appearance-settings';
-  form.append(element('p','muted','Personaliza cada modo por separado. Todos los cambios se guardan automáticamente en este perfil.'));
-  const modeSection=element('section','appearance-section');
-  modeSection.append(element('h3','','Apariencia de O-Isym'));
-  const modes=element('div','appearance-mode-options');
-  [['light','Claro'],['dark','Oscuro'],['system','Automático']].forEach(([value,label])=>{
-    const wrap=element('label','appearance-mode-option');
-    const radio=element('input');radio.type='radio';radio.name='appearanceMode';radio.value=value;
-    radio.checked=(saved.appearanceMode||'light')===value;
-    wrap.append(radio,document.createTextNode(label));modes.append(wrap);
-  });
-  modeSection.append(modes,element('p','small-note','Automático sigue el tema del sistema. Puedes tener una paleta distinta en cada modo.'));
-  form.append(modeSection);
-  const section=element('section','appearance-section');
-  section.append(element('h3','','Personalizar el modo'));
-  const schemeButtons=element('div','appearance-edit-modes');
-  [['light','Claro'],['dark','Oscuro']].forEach(([value,label])=>{
-    const control=button(label,'appearance-edit-scheme','appearance-edit-option',{scheme:value});
-    control.setAttribute('aria-pressed','false');schemeButtons.append(control);
-  });
-  const editInput=input('appearanceEditScheme','','hidden',appearanceScheme(saved.appearanceMode));
-  section.append(schemeButtons,editInput,element('h3','','Paletas preparadas'),
-    element('p','small-note','Cada miniatura muestra cómo quedarán las superficies del modo seleccionado.'));
-  section.append(input('appearancePalette','','hidden',saved.appearancePalette||'forest'));
-  const paletteGrid=element('div','appearance-palette-grid');
-  Appearance.PALETTES.forEach(palette=>{
-    const choice=button('','appearance-palette','appearance-palette-button',{palette:palette.id});
-    choice.setAttribute('aria-label','Paleta '+palette.name);
-    choice.setAttribute('aria-pressed','false');
-    const miniature=element('span','appearance-palette-scene');
-    const miniSidebar=element('span','appearance-palette-scene-nav');
-    miniSidebar.append(element('span','','O'),element('span','is-current',''),element('span','',''));
-    const miniContent=element('span','appearance-palette-scene-content');
-    miniContent.append(element('span','appearance-palette-scene-line',''),
-      element('span','appearance-palette-scene-card',''),
-      element('span','appearance-palette-scene-action',''));
-    miniature.append(miniSidebar,miniContent);
-    choice.append(miniature,element('span','appearance-palette-name',palette.name));paletteGrid.append(choice);
-  });
-  section.append(paletteGrid);form.append(section);
-  const custom=element('section','appearance-section');
-  custom.append(element('h3','','Colores personalizados'),
-    element('p','small-note','Controla acentos, fondos, ventanas, menú, campos, texto y bordes. Cada cambio afecta únicamente al modo que estás editando.'));
-  const grid=element('div','appearance-custom-grid');
-  appearanceColorFields.forEach(([key,label,detail])=>{
-    const tile=element('div','appearance-color-control');
-    const paint=input('appearance-'+key,'','color','#ffffff');
-    const title=element('label','',label);title.append(paint);
-    const toggle=element('label','appearance-custom-toggle');
-    const check=element('input');check.type='checkbox';check.name='custom-'+key;
-    toggle.append(check,document.createTextNode('Usar mi color'));
-    tile.append(element('span','field-label',label),title,element('p','small-note',detail),toggle);
-    grid.append(tile);
-  });
-  custom.append(grid);form.append(custom);
-  const iconSection=element('section','appearance-section appearance-icons-settings');
-  iconSection.append(element('h3','','Iconos e imágenes'),
-    element('p','small-note','Elige las imágenes PNG originales, los iconos vectoriales o una interfaz sin iconos. No se eliminan archivos.'));
-  const iconGrid=element('div','appearance-custom-grid');
-  iconGrid.append(
-    field('Tipo de iconos',select('appearanceIconMode',[
-      {value:'vector',label:'Vectoriales de O-Isym'},
-      {value:'image',label:'Imágenes PNG originales'},
-      {value:'none',label:'Sin iconos'}
-    ],saved.appearanceIconMode || 'vector')),
-    field('Estilo de los vectoriales',select('appearanceIconVariant',[
-      {value:'outline',label:'Línea fina'},
-      {value:'bold',label:'Línea gruesa'},
-      {value:'duotone',label:'Bicolor suave'},
-      {value:'filled',label:'Con relleno'}
-    ],saved.appearanceIconVariant || 'outline')),
-    field('Color del icono',select('appearanceIconTone',[
-      {value:'automatic',label:'Automático, según el texto'},
-      {value:'accent',label:'Color de acento'},
-      {value:'custom',label:'Color personalizado'}
-    ],saved.appearanceIconTone || 'automatic')),
-    field('Fondo de cada icono',select('appearanceIconBackground',[
-      {value:'none',label:'Sin fondo'},
-      {value:'soft',label:'Relleno suave'},
-      {value:'filled',label:'Relleno intenso'}
-    ],saved.appearanceIconBackground || 'none'))
-  );
-  const iconColorTile=element('div','appearance-color-control');
-  iconColorTile.append(element('span','field-label','Color personalizado de iconos'));
-  iconColorTile.append(input('appearanceIconColor','','color','#27856b'),
-    element('p','small-note','Este color se configura de forma independiente en Claro y Oscuro.'));
-  const iconBackgroundTile=element('div','appearance-color-control');
-  iconBackgroundTile.append(element('span','field-label','Color de relleno'));
-  iconBackgroundTile.append(input('appearanceIconBackgroundColor','','color','#d5e8e1'));
-  const customBg=element('label','appearance-custom-toggle');
-  const customBgCheck=element('input');customBgCheck.type='checkbox';customBgCheck.name='appearanceIconBackgroundCustom';
-  customBg.append(customBgCheck,document.createTextNode('Personalizar relleno de este modo'));
-  iconBackgroundTile.append(customBg);
-  iconGrid.append(iconColorTile,iconBackgroundTile);iconSection.append(iconGrid);
-  const examples=element('div','appearance-icon-examples');
-  [['navigation/today.png','Hoy'],['navigation/calendar.png','Calendario'],['navigation/tasks.png','Tareas'],
-    ['focus/timer.png','Focus'],['interface/search.png','Buscar'],['actions/edit.png','Editar']].forEach(([path,label])=>{
-    const item=element('span','appearance-icon-example');
-    item.append(iconImage(path,'','appearance-icon-sample'),element('span','',label));
-    examples.append(item);
-  });
-  iconSection.append(element('span','field-label','Vista previa de iconos'),examples);
-  form.append(iconSection);
-  const layoutSection=element('section','appearance-section');
-  layoutSection.append(element('h3','','Distribución y esquinas'));
-  const layoutGrid=element('div','appearance-custom-grid');
-  layoutGrid.append(
-    field('Espaciado',select('appearanceDensity',[
-      {value:'comfortable',label:'Cómodo'},{value:'compact',label:'Compacto'}
-    ],saved.appearanceDensity||'comfortable')),
-    field('Esquinas',select('appearanceRadius',[
-      {value:'soft',label:'Suaves'},{value:'rounded',label:'Redondeadas'},{value:'square',label:'Rectas'}
-    ],saved.appearanceRadius||'soft')),
-    field('Estilo de tarjetas',select('appearanceCardStyle',[
-      {value:'elevated',label:'Con profundidad y sombra'},
-      {value:'soft',label:'Suaves y ligeramente coloreadas'},
-      {value:'outlined',label:'Contornos definidos'}
-    ],saved.appearanceCardStyle||'elevated'))
-  );
-  layoutSection.append(layoutGrid);form.append(layoutSection);
-  const display=element('section','appearance-section');
-  display.append(element('h3','','Vista previa del modo seleccionado'),
-    element('p','small-note','Incluye el menú, una tarjeta, un botón y un buscador.'));
-  const preview=element('div','appearance-preview');
-  preview.setAttribute('role','img');preview.setAttribute('aria-label','Ejemplo del modo claro u oscuro seleccionado');
-  const layout=element('div','appearance-preview-layout');
-  const sidebar=element('div','appearance-preview-nav');
-  sidebar.append(element('span','appearance-preview-brand','O-Isym'),
-    element('span','appearance-preview-item is-selected','Hoy'),
-    element('span','appearance-preview-item','Calendario'),element('span','appearance-preview-item','Tareas'));
-  const exampleMain=element('div','appearance-preview-main');
-  exampleMain.append(element('strong','appearance-preview-title','Tu espacio'));
-  const card=element('div','appearance-preview-card');
-  card.append(element('strong','','Organizar el día'),element('span','','Tu agenda en un solo lugar'),
-    element('span','appearance-preview-button','Nueva tarea'));
-  const search=element('div','appearance-preview-search','Buscar pizarrones');
-  exampleMain.append(card,search);layout.append(sidebar,exampleMain);preview.append(layout);
-  display.append(preview);const note=element('p','appearance-contrast-note');
-  note.setAttribute('role','status');display.append(note);form.append(display);
-  const actions=element('div','appearance-actions');
-  actions.append(button('Restablecer colores de este modo','appearance-reset','button secondary'));
-  const status=element('p','appearance-save-status','Todo guardado');
-  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  actions.append(status);form.append(actions);panel.append(form);
-  refreshAppearanceEditor(form,appearanceScheme(saved.appearanceMode));
+function renderAppearanceSettings(panel){
+ const saved=state.profile.preferences,form=element('form','settings-form appearance-form curated-appearance');form.dataset.form='profile-appearance-settings';
+ const header=element('div','curated-theme-heading');header.append(element('h3','','Elige tu ambiente'),element('p','muted','Seis ambientes completos, diseñados para sentirse bien en cualquier pantalla.'));
+ const modes=element('div','appearance-mode-options curated-mode');
+ [['light','Claro','today'],['dark','Oscuro','timer'],['system','Sistema','settings']].forEach(([value,label,glyph])=>{const wrap=element('label','appearance-mode-option');const radio=element('input');radio.type='radio';radio.name='appearanceMode';radio.value=value;radio.checked=(saved.appearanceMode||'light')===value;wrap.append(radio,window.OIsymIcons.glyph(glyph,document,'ui-icon')||element('span'),element('span','',label));modes.append(wrap);});
+ header.append(modes);form.append(header,input('appearanceEditScheme','','hidden',appearanceScheme(saved.appearanceMode)),input('appearancePalette','','hidden',Appearance.presetId(saved.appearancePalette)));
+ const grid=element('div','appearance-palette-grid curated-theme-grid');
+ Appearance.PRESETS.forEach(p=>{const b=button('','appearance-palette','appearance-palette-button curated-theme-card',{palette:p.id});b.setAttribute('aria-label',p.name);const scene=element('span','appearance-palette-scene curated-theme-scene');const nav=element('span','appearance-palette-scene-nav');nav.append(element('span','','O'),element('span','is-current'),element('span'),element('span'));const content=element('span','appearance-palette-scene-content');content.append(element('span','appearance-palette-scene-line'),element('span','appearance-palette-scene-card'),element('span','appearance-palette-scene-action'));scene.append(nav,content);const copy=element('span','curated-theme-copy');copy.append(element('strong','appearance-palette-name',p.name),element('small','',p.description));b.append(scene,copy);grid.append(b);});
+ form.append(grid);
+ const bottom=element('div','curated-theme-footer'),preview=element('div','appearance-preview curated-preview');preview.setAttribute('aria-label','Vista previa de los colores');preview.append(element('span','curated-preview-dot'),element('span','curated-preview-dot'),element('span','curated-preview-dot'));const status=element('p','appearance-save-status','Todo guardado');status.setAttribute('role','status');bottom.append(preview,status);form.append(bottom);panel.append(form);refreshAppearanceEditor(form,appearanceScheme(saved.appearanceMode));
 }
 const { getItemsForDay, getCalendarRange, getUnscheduledTasks, detectScheduleConflicts,
   getFreeTimeSlots, getTimelineLayout, taskMutation, createDayTemplate, previewDayTemplate,
@@ -457,7 +245,7 @@ const iconFallbackLabel = path => {
   return known[name] || name.charAt(0).toUpperCase() || '•';
 };
 const iconImage = (path, alt = '', className = 'ui-icon') => {
-  const mode = state.profile?.preferences?.appearanceIconMode || 'vector';
+  const mode = 'vector';
   const vector = () => window.OIsymIcons?.glyph(path,document,className,alt) || null;
   let icon;
   if (mode === 'none') {
@@ -850,7 +638,7 @@ function buildShell() {
   sidebar.setAttribute('aria-label', 'Menú de O-Isym');
 
   const brand = element('div', 'brand workspace-brand');
-  brand.append(element('div', 'brand-mark', 'O'));
+  const mark=element('div','brand-mark');mark.append(iconImage('app.png','','brand-logo'));brand.append(mark);
   const brandCopy = element('div', 'brand-copy');
   brandCopy.append(element('strong', '', 'O-Isym'), element('span', '', 'Tu espacio de organización'));
   brand.append(brandCopy);
@@ -879,6 +667,7 @@ function buildShell() {
     });
     group.append(list); nav.append(group);
   };
+  addGroup('ISYM KIDS', [['kids-home','Mi día','navigation/today.png'],['kids-focus','Focus','focus/timer.png'],['kids-catalog','Explorar','navigation/activities.png'],['kids-rewards','Premios','navigation/dashboard.png'],['kids-brain','Brain Start','navigation/goals.png'],['kids-family','Familia','actions/profiles.png']]);
   addGroup('PLANIFICAR', [
     ['today', 'Hoy', 'navigation/today.png'],
     ['calendar', 'Calendario', 'navigation/calendar.png'],
@@ -903,7 +692,8 @@ function buildShell() {
   const workspace = element('div', 'workspace');
   const topbar = element('header', 'topbar workspace-topbar');
   const topLeft = element('div', 'topbar-context');
-  const toggle = button('☰', 'toggle-sidebar', 'sidebar-toggle');
+  const toggle = button('', 'toggle-sidebar', 'sidebar-toggle');
+  toggle.append(window.OIsymIcons.glyph('sidebar', document, 'ui-icon'));
   toggle.id = 'toggle-sidebar';
   toggle.setAttribute('aria-label', 'Contraer menú');
   toggle.setAttribute('aria-controls', 'workspace-sidebar');
@@ -923,7 +713,7 @@ function buildShell() {
   inbox.setAttribute('aria-live', 'polite');
   topRight.append(inbox, button('Hoy', 'topbar-today', 'button secondary topbar-today'),
     button('Calendario', 'topbar-calendar', 'button secondary topbar-calendar'));
-  const quickTask = button('+ Nueva tarea', 'quick-task', 'button primary topbar-create');
+  const quickTask = button('Nueva tarea', 'quick-task', 'button primary topbar-create');
   quickTask.prepend(iconImage('interface/add.png', '', 'button-icon'));
   topRight.append(quickTask);
   topbar.append(topLeft, topRight);
@@ -939,6 +729,7 @@ function buildShell() {
 function updateShell() {
   const profileSelect = $('#profile-select');
   if (!profileSelect) return;
+  window.OIsymKids?.prepare(state,root);
   profileSelect.replaceChildren();
   state.snapshot.profiles.forEach(profile => {
     const option = element('option', '', profile.name);
@@ -946,6 +737,7 @@ function updateShell() {
     profileSelect.append(option);
   });
   profileSelect.value = state.profile.id;
+  profileSelect.disabled=window.OIsymKids?.active(state)===true;
   const profileBox = $('.profile-switcher');
   let avatar = $('.profile-avatar', profileBox);
   if (!avatar) { avatar = element('div', 'profile-avatar'); profileBox.insertBefore(avatar, profileSelect); }
@@ -960,7 +752,7 @@ function updateShell() {
   $('#topbar-date').textContent = dateLabel(localDate(), { weekday: 'short', day: 'numeric', month: 'long' });
   const viewNames = { today: 'Hoy', calendar: 'Calendario', tasks: 'Tareas',
     activities: 'Actividades', goals: 'Objetivos', planner: 'Pizarrones',
-    focus: 'Focus', insights: 'Estadísticas', profiles: 'Perfiles', settings: 'Ajustes' };
+    focus: 'Focus', insights: 'Estadísticas', profiles: 'Perfiles', settings: 'Ajustes', 'kids-home':'Mi día','kids-focus':'Focus','kids-catalog':'Explorar','kids-brain':'Brain Start','kids-rewards':'Mi colección','kids-family':'Familia' };
   $('#topbar-view-name').textContent = viewNames[state.view] || 'Hoy';
   $('#topbar-inbox').textContent = getUnscheduledTasks(state.profile).length + ' sin programar';
   const shell = $('.workspace-shell');
@@ -976,14 +768,18 @@ function updateShell() {
     else item.removeAttribute('aria-current');
   });
   const main = $('#main-content');
+  main.dataset.view = state.view;
+  if (state.view !== 'focus' || state.showTaskForm || state.editingTaskId) window.OIsymStudio?.leave();
   main.replaceChildren();
   const renderers = {
     today: renderToday, tasks: renderTasks, activities: renderActivities,
     calendar: renderCalendar, planner: renderPlanner, focus: renderFocus,
     goals: renderGoals, insights: renderInsights, settings: renderSettings, profiles: renderProfiles
   };
-  (renderers[state.view] || renderToday)(main);
-  if (state.showTaskForm || state.editingTaskId) renderSharedTaskDialog(main);
+  if(window.OIsymKids?.active(state))window.OIsymKids.render(main,{state,save,updateShell,showToast,createTask,localDate,iconImage,music:FOCUS_MUSIC_CATALOG,remaining:getFocusRemainingSeconds,saveBlocked:isFocusSaveBlocked(),startTicker:startFocusTicker,stopTicker:stopFocusTicker});
+  else (renderers[state.view] || renderToday)(main);
+  if (!window.OIsymKids?.active(state)&&(state.showTaskForm || state.editingTaskId)) renderSharedTaskDialog(main);
+  window.OIsymStudio?.sync(main, state.profile.id);
 }
 
 function addTaskForm(parent, defaults = {}) {
@@ -1059,7 +855,8 @@ function renderTaskList(parent, tasks, options = {}) {
     check.dataset.id = task.id;
     check.setAttribute('aria-label', task.status === 'done' ? 'Reabrir tarea' : 'Completar tarea');
     const content = element('div', 'task-content');
-    content.append(element('strong', task.status === 'done' ? 'completed' : '', task.title));
+    const taskTitle=button('','edit-task','compact-task-title',{id:task.id});
+    taskTitle.append(element('strong',task.status==='done'?'completed':'',task.title));content.append(taskTitle);
     const meta = element('div', 'task-meta');
     const activity = activityById(task.activityId);
     if (task.scheduledDate) meta.append(element('span', 'meta-chip schedule-date-chip', 'Programada · ' + dateLabel(task.scheduledDate, { weekday: 'short', day: 'numeric', month: 'short' })));
@@ -1080,13 +877,14 @@ function renderTaskList(parent, tasks, options = {}) {
     if (task.description) meta.append(element('span', 'task-description', task.description));
     content.append(meta);
     const actions = element('div', 'task-actions');
-    if (task.status === 'pending') actions.append(button(task.scheduledDate ? 'Mover' : 'Programar',
-      'plan-task', 'button secondary small task-plan-action', { id: task.id }));
-    actions.append(actionIconButton('Editar', 'edit-task', 'edit.png', 'button secondary small', { id: task.id }));
+    const plan=task.status==='pending'?button(task.scheduledDate?'Mover':'Programar','plan-task','task-menu-choice task-plan-action',{id:task.id}):null;
     const menu = element('details', 'task-action-menu');
-    const trigger = element('summary', 'task-menu-trigger', 'Opciones');
+    const trigger = element('summary', 'task-menu-trigger', '');
+    trigger.append(window.OIsymIcons?.glyph('more',document,'ui-icon') || element('span','','⋯'));
     trigger.setAttribute('aria-label', 'Opciones de ' + task.title);
     const choices = element('div', 'task-menu-choices');
+    if(plan)choices.append(plan);
+    choices.append(button('Editar','edit-task','task-menu-choice',{id:task.id}));
     choices.append(button(task.locked ? 'Desbloquear' : 'Bloquear',
       'task-action-lock', 'task-menu-choice', { id: task.id }));
     if (task.status === 'pending') choices.append(button('Mover al día siguiente',
@@ -1110,7 +908,7 @@ function renderToday(main) {
   const childMode=getAgeBand(state.profile.age)==='child';
   const heroTitle = element('div', 'today-title');
   heroTitle.append(iconImage('navigation/today.png', '', 'view-title-icon'), element('h1', '', childMode ? '¡Hola, ' + state.profile.name + '!' : greeting + ', ' + state.profile.name));
-  hero.append(element('div','eyebrow',dateLabel(date,{weekday:'long',day:'numeric',month:'long'})), heroTitle, element('p','',childMode?'Este es tu espacio para organizar tus ideas, juegos y actividades.':'Organiza lo importante. Deja espacio para lo inesperado.'));
+  hero.append(element('div','eyebrow',dateLabel(date,{weekday:'long',day:'numeric',month:'long'})), heroTitle);
   const progress = element('div', 'progress-wrap');
   const progressTop = element('div', 'progress-label');
   const totalToday = done.length + tasks.length;
@@ -1128,8 +926,7 @@ function renderToday(main) {
   progress.append(progressTop, bar);
   hero.append(progress);
   const heroActions = element('div', 'today-hero-actions');
-  heroActions.append(button('Organizar el día', 'navigate-date', 'button primary', { date }),
-    button('+ Capturar tarea', 'quick-task', 'button secondary'));
+  heroActions.append(button('Organizar el día', 'navigate-date', 'button primary', { date }));
   hero.append(heroActions);
   main.append(hero);
 
@@ -1153,8 +950,8 @@ function renderToday(main) {
 
   const grid = element('div', 'dashboard-grid');
   const primary = element('div', 'dashboard-main');
-  const taskCard = card();
-  taskCard.append(heading(childMode?'Mis tareas de hoy':'Lo que tienes hoy',childMode?'¡Puedes ir haciendo una cosa a la vez!':'Una lista clara, sin presión.'));
+  const taskCard = card('today-task-card');
+  taskCard.append(heading('Mis tareas de hoy', ''));
   renderTaskList(taskCard, tasks, { emptyTitle: 'Tu agenda está despejada', emptyDetail: 'Puedes agregar una tarea o reservar tiempo para algo importante.' });
   taskCard.append(button('+ Añadir tarea', 'quick-task', 'button primary'));
   const timedToday = getItemsForDay(state.profile, date).filter(item => item.timed && item.task.status === 'pending');
@@ -1169,8 +966,8 @@ function renderToday(main) {
     timelineCard.append(row);
   });
   timelineCard.append(button('Organizar el día en Calendario', 'navigate-date', 'button primary', { date }));
-  primary.append(timelineCard);
   primary.append(taskCard);
+  primary.append(timelineCard);
   const inboxCount = getUnscheduledTasks(state.profile).length;
   if (inboxCount) {
     const inboxCard = card();
@@ -1226,10 +1023,7 @@ function renderToday(main) {
 }
 
 function renderTasks(main) {
-  const header=element('div','view-heading-row');
-  header.append(heading('Tareas','Todo lo que quieres hacer, en un solo lugar.','navigation/tasks.png'));
-  const create=button('+ Nueva tarea','new-task','button primary');create.id='task-create-button';
-  header.append(create);main.append(header);
+  const create=button('Nueva tarea','new-task','button primary');create.id='task-create-button';
   const toolbar = element('div', 'toolbar task-toolbar');
   const filter = select('task-filter', [
     { value: 'inbox', label: 'Bandeja de entrada' }, { value: 'active', label: 'Pendientes' }, { value: 'all', label: 'Todas' }, { value: 'done', label: 'Completadas' }
@@ -1241,9 +1035,9 @@ function renderTasks(main) {
   search.setAttribute('aria-label', 'Buscar tareas por nombre o notas');
   const searchWrap = element('label', 'search-field');
   searchWrap.append(iconImage('interface/search.png', '', 'search-icon'), search);
-  toolbar.append(iconImage('tasks/filter.png', '', 'filter-icon'), filter, searchWrap);
+  toolbar.append(searchWrap, filter, create);
   main.append(toolbar);
-  const list = card('tasks-results-card');
+  const list = card('card tasks-results-card');
   list.id = 'tasks-results';
   const render = () => {
     list.replaceChildren();
@@ -2663,7 +2457,9 @@ function renderFocus(main) {
   const focusStatus = element('div', 'focus-status');
   const focusIconPath = !focus ? 'focus/zen.png' : (focus.isBreak ? 'focus/break.png' : (focus.pausedAt ? 'focus/pause.png' : 'focus/timer.png'));
   focusStatus.append(iconImage(focusIconPath, '', 'focus-status-icon'), element('div', 'eyebrow', focus ? (focus.isBreak ? (focus.pausedAt ? 'DESCANSO EN PAUSA' : 'DESCANSO EN CURSO') : (focus.pausedAt ? 'SESIÓN EN PAUSA' : 'SESIÓN EN CURSO')) : 'LISTO PARA CONCENTRARTE'));
-  focusCard.append(focusStatus, display);
+  const stage = element('section', 'studio-focus-stage');
+  stage.append(focusStatus, display);
+  focusCard.append(stage);
   const taskSelect = select('taskId', [{ value: '', label: 'Sesión libre' }, ...state.profile.tasks.filter(task => task.status === 'pending').map(task => ({ value: task.id, label: task.title }))], focus ? focus.taskId || '' : '');
   taskSelect.id = 'focus-task';
   taskSelect.disabled = Boolean(focus);
@@ -2685,7 +2481,7 @@ function renderFocus(main) {
     actions.append(button('Tomar descanso · ' + state.profile.preferences.breakMinutes + ' min', 'focus-break', 'button secondary'));
   }
   else if (saveBlocked) {
-    focusCard.append(element('p', 'small-note', 'El tiempo terminó, pero falta guardar la sesión. Tus datos siguen abiertos. Revisa el almacenamiento y vuelve a intentar.'));
+    stage.append(element('p', 'small-note compact-focus-error', 'El tiempo terminó, pero falta guardar la sesión. Tus datos siguen abiertos. Revisa el almacenamiento y vuelve a intentar.'));
     actions.append(button('Reintentar guardar sesión', 'focus-retry-save', 'button primary large'));
   } else {
     actions.append(button(focus.pausedAt ? 'Reanudar' : 'Pausar', 'focus-toggle', 'button primary large'));
@@ -2693,7 +2489,7 @@ function renderFocus(main) {
   }
   if (focus && !saveBlocked) actions.append(button('Reiniciar', 'focus-reset', 'button ghost'));
   if (state.focusFinishing) actions.querySelectorAll('button').forEach(control => { control.disabled = true; });
-  focusCard.append(actions);
+  stage.append(actions);
   if (focus) {
     const elapsed = getFocusElapsedSeconds(focus);
     focusCard.append(element('p', 'muted center-text', (focus.isBreak ? 'Tiempo de descanso: ' : 'Tiempo concentrado: ') + Math.floor(elapsed / 60) + ' min · Al terminar recibirás un aviso.'));
@@ -2764,7 +2560,7 @@ function renderFocus(main) {
   });
   stats.append(statsGrid);
   main.append(stats);
-  const history = card();
+  const history = card('compact-focus-history');
   history.append(heading('Sesiones recientes', 'Tu historial de concentración.'));
   sessions.slice(0, 8).forEach(session => {
     const row = element('div', 'history-row');
@@ -2821,7 +2617,7 @@ function renderGoals(main) {
   }
 }
 function renderInsights(main) {
-  main.append(heading('Insights', 'Una mirada amable a tus hábitos y tu tiempo.', 'navigation/insights.png'));
+  main.append(heading('Estadísticas', 'Tu actividad y tu tiempo.', 'navigation/insights.png'));
   const today = localDate();
   const weekStart = shiftDate(today, -((new Date().getDay() + 6) % 7));
   const days = Array.from({ length: 7 }, (_, index) => shiftDate(weekStart, index));
@@ -2848,7 +2644,7 @@ function renderInsights(main) {
   });
   main.append(metrics);
 
-  const week = card();
+  const week = card('card compact-week-chart');
   week.append(heading('Actividad de la semana', 'Tareas completadas por día. Las barras se ajustan a tu propia semana.'));
   const dailyCounts = days.map(day => state.profile.tasks.filter(task => task.status === 'done' && task.completedAt && task.completedAt.slice(0, 10) === day).length);
   const maxTasks = Math.max(1, ...dailyCounts);
@@ -2865,7 +2661,7 @@ function renderInsights(main) {
   const insightGrid=element('div','insights-grid');
   insightGrid.append(week);
 
-  const focusCard = card();
+  const focusCard = card('card compact-week-chart');
   focusCard.append(heading('Tiempo de concentración', 'Minutos registrados en cada día de esta semana.'));
   const dailyFocus = days.map(day => Math.round(weekSessions.filter(session => session.endedAt.slice(0, 10) === day).reduce((sum, session) => sum + Math.max(0, Number(session.durationSeconds) || 0), 0) / 60));
   const maxFocus = Math.max(1, ...dailyFocus);
@@ -2881,7 +2677,7 @@ function renderInsights(main) {
   });
   insightGrid.append(focusCard);
 
-  const distribution = card();
+  const distribution = card('card compact-distribution');
   distribution.append(heading('Actividades de enfoque', 'Dónde se ha concentrado tu tiempo durante los últimos 30 días.'));
   const cutoff = shiftDate(today, -29);
   const recentSessions = validSessions.filter(session => session.endedAt.slice(0, 10) >= cutoff && session.endedAt.slice(0, 10) <= today);
@@ -2908,13 +2704,13 @@ function renderInsights(main) {
   insightGrid.append(distribution);
   main.append(insightGrid);
 
-  const overview = card('note-card');
+  const overview = card('card note-card');
   overview.append(element('strong', '', 'Panorama de tu organización'));
   const dueText = pendingDueSoon ? 'Tienes ' + pendingDueSoon + ' tarea(s) pendiente(s) con fecha límite en los próximos siete días.' : 'No hay tareas pendientes con fecha límite en los próximos siete días.';
   overview.append(element('p', 'muted', dueText));
   overview.append(element('p', 'muted', activeGoals.length + ' objetivo(s) activo(s). Puedes ajustar tus planes cuando cambien tus prioridades.'));
   overview.append(element('p', 'small-note', 'Las estadísticas son información, no una calificación. Descansar y dejar espacio libre también forma parte de una buena organización.'));
-  main.append(overview);
+  insightGrid.append(overview);
 }
 function renderProfiles(main) {
   const profiles = state.snapshot.profiles || [];
@@ -2965,9 +2761,9 @@ function renderProfiles(main) {
     list.append(item);
   });
   listPanel.append(list);
-  if (profiles.length < 50) listPanel.append(button('+ Crear otro perfil', 'new-profile', 'text-button profile-list-create'));
+  if (profiles.length < 50) listPanel.append(button('Nuevo espacio', 'new-profile', 'text-button profile-list-create'));
   else listPanel.append(element('p', 'small-note', 'Has alcanzado el límite de 50 perfiles.'));
-  const detail = card('profile-detail-panel');
+  const detail = card('profile-detail-panel curated-profile-detail');
   const avatar = element('div', 'profile-detail-avatar');
   avatar.style.backgroundColor = selected.color || '#27856b';
   if (isImageAvatar(selected.avatarId)) avatar.append(makeAvatarImage(selected.avatarId));
@@ -3003,7 +2799,7 @@ function renderProfiles(main) {
   const preferences = selected.preferences || {};
   const preferenceGrid = element('div', 'profile-preference-grid');
   [
-    ['Apariencia', ({light:'Claro',dark:'Oscuro',system:'Automático'}[preferences.appearanceMode]||'Claro') + ' · ' + Appearance.findPalette(preferences.appearancePalette).name],
+    ['Apariencia', ({light:'Claro',dark:'Oscuro',system:'Automático'}[preferences.appearanceMode]||'Claro') + ' · ' + Appearance.PRESETS.find(p=>p.id===Appearance.presetId(preferences.appearancePalette)).name],
     ['Enfoque', (preferences.focusMinutes || 25) + ' min'],
     ['Descanso', (preferences.breakMinutes || 5) + ' min'],
     ['Planificación', ({manual:'Manual',suggested:'Sugerido',hybrid:'Híbrido',automatic:'Automático'}[preferences.autonomy] || 'Sugerido')]
@@ -3048,14 +2844,15 @@ function openProfileEditor(profile) {
   const form=element('form','form-card profile-modal-form');
   form.dataset.form='profile-edit';form.dataset.profileId=profile.id;
   const title=element('h2','','Editar perfil');title.id='edit-profile-title';
-  form.append(title,element('p','muted','Los cambios se aplicarán únicamente a este espacio. Sus tareas e historial se conservarán.'));
-  form.append(field('Nombre del perfil',input('name','Nombre', 'text',profile.name)));
+  dialog.classList.add('curated-profile-dialog');form.classList.add('curated-profile-edit');
+  form.append(title,element('p','muted','Los cambios se aplicarán únicamente a este espacio.'));
+  const identityLayout=element('div','curated-profile-layout'),identity=element('div','curated-profile-identity'),avatars=element('div','curated-profile-avatars');
+  const preview=element('div','profile-avatar profile-avatar-preview');preview.setAttribute('aria-hidden','true');identity.append(preview,field('Nombre del perfil',input('name','Nombre','text',profile.name)));
   const age=input('age','Edad (opcional)','number',profile.age==null?'':profile.age);age.min='1';age.max='120';age.step='1';
-  form.append(field('Edad (opcional)',age),element('p','small-note','No se guarda fecha de nacimiento.'));
-  form.append(element('span','field-label','Avatar'));
-  buildAvatarPicker(form,profile.avatarId || 'profile-1');
-  form.append(field('Color del avatar',input('color','','color',profile.color)));
-  form.append(element('p','small-note','Los colores y el modo oscuro se configuran desde Ajustes → Apariencia.'));
+  identity.append(field('Edad (opcional)',age),element('p','small-note','No se guarda fecha de nacimiento.'));
+  avatars.append(element('h3','','Avatar'));buildAvatarPicker(avatars,profile.avatarId || 'profile-1');identityLayout.append(identity,avatars);form.append(identityLayout);
+  form.append(input('color','','hidden',profile.color));
+  
   const preferences=element('details','profile-advanced-preferences');
   const preferencesSummary=element('summary','','Preferencias de planificación y Focus');
   preferences.append(preferencesSummary);
@@ -3090,19 +2887,16 @@ function openProfileEditor(profile) {
   ],String(profile.preferences.motionEnabled !== false))));
   preferences.append(preferenceGrid,element('p','small-note','Estos cambios pertenecen únicamente a este perfil. Las sesiones que ya estén en curso no se modifican.'));
   form.append(preferences);
-  const previewRow=element('div','profile-avatar-preview-row');
-  const preview=element('div','profile-avatar profile-avatar-preview','');preview.setAttribute('aria-hidden','true');
-  previewRow.append(preview,element('span','muted','Vista previa del perfil'));form.append(previewRow);
   const actions=element('div','form-actions profile-wizard-actions');
   actions.append(button('Cancelar','close-profile-modal','button secondary'),actionIconButton('Guardar cambios','submit-form','save.png','button primary'));
   form.append(actions);dialog.append(form);overlay.append(dialog);root.append(overlay);
-  updateProfilePreview(form);$('input[name="name"]',form).focus();
+  window.OIsymStudio?.enhanceControls(form);updateProfilePreview(form);$('input[name="name"]',form).focus();
 }
 
 function renderSettings(main) {
   const sections = [
     ['profile','Mi perfil','Identidad y avatar'],
-    ['appearance','Apariencia','Temas claros, oscuros y colores'],
+    ['appearance','Ambiente','Elige un tema diseñado'],
     ['planning','Planificación','Horario y autonomía'],
     ['notifications','Notificaciones','Recordatorios y segundo plano'],
     ['focus','Focus y sonido','Sesiones, música y alarmas'],
@@ -3117,7 +2911,8 @@ function renderSettings(main) {
   navigation.append(element('span','eyebrow','PREFERENCIAS'));
   sections.forEach(([id,label,description]) => {
     const item=button('', 'settings-section', 'settings-nav-item'+(state.settingsSection===id?' active':''), {section:id});
-    item.append(element('strong','',label),element('small','',description));
+    const icons={profile:'actions/profiles.png',appearance:'interface/settings.png',planning:'navigation/calendar.png',notifications:'notifications/task-reminder.png',focus:'focus/timer.png',data:'actions/export.png',shortcuts:'interface/search.png',profiles:'actions/profiles.png'};
+    const copy=element('span','settings-item-copy');copy.append(element('strong','',label),element('small','',description));item.append(iconImage(icons[id],'','settings-item-icon'),copy);
     if(state.settingsSection===id)item.setAttribute('aria-current','page');
     navigation.append(item);
   });
@@ -3130,18 +2925,19 @@ function renderSettings(main) {
     form.append(field('Nombre',input('name','Nombre del perfil','text',state.profile.name)));
     const age=input('age','Edad en años','number',state.profile.age==null?'':state.profile.age);age.min='1';age.max='120';age.step='1';
     form.append(field('Edad (opcional)',age),element('p','small-note','La edad adapta algunas sugerencias. No se guarda fecha de nacimiento.'));
-    form.append(field('Color del avatar',input('color','','color',state.profile.color)));
+    form.append(input('color','','hidden',state.profile.color));
     form.append(element('span','field-label','Avatar'));
     buildAvatarPicker(form,state.profile.avatarId||'profile-1');
     const previewRow=element('div','profile-avatar-preview-row');
     const preview=element('div','profile-avatar profile-avatar-preview','');preview.setAttribute('aria-hidden','true');
     previewRow.append(preview,element('span','muted','Vista previa del perfil'));form.append(previewRow);updateProfilePreview(form);
-    form.append(button('Personalizar toda la interfaz','open-appearance','button secondary'));
+    form.append(button('Elegir ambiente','open-appearance','button secondary'));
+    form.append(button('Abrir Isym Kids','enable-kids','button secondary'));
     form.append(field('Movimiento de la interfaz',select('motionEnabled',[
       {value:'true',label:'Activado — transiciones sutiles'},
       {value:'false',label:'Reducido — menos movimiento'}
     ],String(state.profile.preferences.motionEnabled!==false))));
-    form.append(element('p','small-note','Para cambiar los temas claros, oscuros y las paletas, abre Apariencia.'));
+    
     form.append(actionIconButton('Guardar cambios','submit-form','save.png','button primary'));
     panel.append(form);
   } else if(state.settingsSection==='appearance'){
@@ -3169,7 +2965,7 @@ function renderSettings(main) {
     form.dataset.form='profile-task-notifications';
     const preferences=state.profile.preferences;
     form.append(element('h3','','Recordatorios de tareas'));
-    form.append(element('p','muted','O-Isym revisa tu agenda en segundo plano y muestra una notificación del sistema cuando llega el momento de una tarea.'));
+    form.append(element('p','muted','O-Isym revisa tu agenda en segundo plano y muestra una notificación nativa de macOS cuando llega el momento de una tarea.'));
     form.append(field('Notificaciones de tareas',select('taskNotificationsEnabled',[
       {value:'true',label:'Activadas'}, {value:'false',label:'Desactivadas'}
     ],String(preferences.taskNotificationsEnabled!==false))));
@@ -3186,24 +2982,24 @@ function renderSettings(main) {
     form.append(field('Sonido de la notificación',select('taskNotificationSound',[
       {value:'true',label:'Activado'}, {value:'false',label:'Silenciosa'}
     ],String(preferences.taskNotificationSound!==false))));
-    form.append(field('Si el aviso vence mientras el equipo está suspendido',select('taskNotificationMissed',[
+    form.append(field('Si el aviso vence mientras el Mac está suspendido',select('taskNotificationMissed',[
       {value:'notify',label:'Avisarme al volver (hasta 12 horas después)'},
       {value:'skip',label:'Omitir los avisos que ya pasaron'}
     ],preferences.taskNotificationMissed||'notify')));
-    form.append(field('Al iniciar sesión en el equipo',select('launchAtLogin',[
+    form.append(field('Al iniciar sesión en el Mac',select('launchAtLogin',[
       {value:'false',label:'No abrir O-Isym automáticamente'},
       {value:'true',label:'Abrir O-Isym en segundo plano al iniciar sesión'}
     ],String(preferences.launchAtLogin===true))));
-    form.append(element('p','small-note','Al cerrar la ventana, O-Isym permanece en la bandeja o barra de menús junto a los iconos del sistema. Usa el menú de O-Isym para volver a abrirlo o salir por completo.'));
+    form.append(element('p','small-note','Al cerrar la ventana, O-Isym permanece en la barra de menús junto a los iconos del sistema. Usa el menú de O-Isym para volver a abrirlo o salir por completo.'));
     const actions=element('div','form-actions');
-    if(window.oisym?.platform==='win32') actions.append(button('Abrir configuración de Windows','open-notification-settings','button secondary'));
     actions.append(button('Enviar notificación de prueba','test-task-notification','button secondary'));
+    if(window.oisym?.platform==='win32') actions.append(button('Abrir configuración de Windows','open-notification-settings','button secondary'));
     actions.append(actionIconButton('Guardar preferencias','submit-form','save.png','button primary'));
     form.append(actions);
     const status=element('p','notification-system-status small-note','Comprobando disponibilidad de notificaciones…');
     status.dataset.notificationStatus='true';
     const info=card('settings-info-card notification-system-card');
-    info.append(element('h3','','Notificaciones del sistema'),status,element('p','muted','El sistema puede ocultar o silenciar avisos. Revisa los permisos de O-Isym y el modo No molestar en la configuración de notificaciones. El botón de prueba permite comprobarlo.'));
+    info.append(element('h3','','Notificaciones del sistema'),status,element('p','muted','macOS puede ocultar o silenciar avisos si O-Isym no tiene permiso en Ajustes del Sistema → Notificaciones. El botón de prueba permite comprobarlo.'));
     panel.append(form,info);
     window.oisym?.notifications?.getStatus?.().then(result=>{
       const target=$('[data-notification-status]',panel);
@@ -3282,13 +3078,11 @@ async function handleSubmit(form) {
       const profile=createProfile(data.name,'#27856b',age);profile.avatarId=isImageAvatar(data.avatarId)?data.avatarId:'profile-1';
       profile.preferences.theme=['classic','warm','sky','playful'].includes(data.theme)?data.theme:getDefaultThemeForAge(age);
       profile.color=/^#[0-9a-f]{6}$/i.test(data.color)?data.color:'#27856b';
-      // Honor choices made in the profile wizard in the new appearance engine.
-      profile.preferences.appearancePalette=appearanceDefaults(profile).appearancePalette;
-      profile.preferences.appearancePalettes={light:profile.preferences.appearancePalette,dark:profile.preferences.appearancePalette};
-      profile.preferences.appearanceColors.accent=profile.color.toLowerCase()==='#27856b' ? '' : profile.color.toLowerCase();
-      profile.preferences.appearanceColorsByMode={
-        light:{...profile.preferences.appearanceColors},dark:{...profile.preferences.appearanceColors}
-      };
+      const preset=Appearance.presetId(data.preset);
+      profile.preferences.appearancePalette=preset;
+      profile.preferences.appearancePalettes={light:preset,dark:preset};
+      profile.preferences.appearanceColors={};
+      profile.preferences.appearanceColorsByMode={light:{},dark:{}};
       state.snapshot.profiles.push(profile);
       focusAudioController.stopAll();
       stopFocusTicker();
@@ -3508,7 +3302,7 @@ async function handleSubmit(form) {
       state.profile.preferences.taskNotificationLeadMinutes=[0,5,10,15,30,60].includes(Number(data.taskNotificationLeadMinutes))?Number(data.taskNotificationLeadMinutes):0;
       state.profile.preferences.taskNotificationSound=data.taskNotificationSound==='true';
       state.profile.preferences.taskNotificationMissed=data.taskNotificationMissed==='skip'?'skip':'notify';
-      if(!form.querySelector('[name="launchAtLogin"]')?.disabled) state.profile.preferences.launchAtLogin=data.launchAtLogin==='true';
+      state.profile.preferences.launchAtLogin=data.launchAtLogin==='true';
       const saved=await save();
       if(!saved){state.profile=beforeSave;state.snapshot.profiles=state.snapshot.profiles.map(item=>item.id===beforeSave.id?beforeSave:item);state.snapshot.activeProfileId=beforeSave.id;updateShell();return;}
       const loginUpdated=form.querySelector('[name="launchAtLogin"]')?.disabled ? undefined : await window.oisym?.notifications?.setLaunchAtLogin?.(state.profile.preferences.launchAtLogin);
@@ -3642,6 +3436,8 @@ root.addEventListener('click', async event => {
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const action = target.dataset.action;
+  if(window.OIsymKids?.active(state)&&!(action==='toggle-sidebar'||action==='navigate'&&String(target.dataset.view).startsWith('kids-')||state.view==='kids-focus'&&target.closest('.kids-focus-layout')&&['focus-start','focus-break','focus-toggle','focus-stop','focus-retry-save'].includes(action)))return;
+  if(action==='enable-kids'){if(!await flushAppearanceChanges())return;const prior=cloneActiveProfile();state.profile.kids={...window.OIsymKidsCore.normalize(state.profile.kids),enabled:true};if(!await save()){restoreActiveProfile(prior);return;}window.OIsymKids.enter(state);updateShell();return;}
   if (state.focusFinishing && ['focus-start', 'focus-break', 'focus-toggle', 'focus-stop', 'focus-reset', 'focus-retry-save'].includes(action)) return;
   const id = target.dataset.id;
   if (/^ideas-(note|activity)-(create|duplicate|delete|color)$/.test(action) && state.ideaViewportSaveTimer && !await flushIdeaChanges()) return;
@@ -3924,14 +3720,8 @@ root.addEventListener('click', async event => {
   if (action === 'appearance-reset') {
     const form=target.closest('form[data-form="profile-appearance-settings"]');
     if (!form) return;
-    const defaults=appearanceDefaults(state.profile);
     const editScheme=form.querySelector('[name="appearanceEditScheme"]').value;
-    form.querySelector('[name="appearancePalette"]').value=defaults.appearancePalettes[editScheme];
-    appearanceColorFields.forEach(([key]) => {
-      form.querySelector('[name="custom-'+key+'"]').checked=false;
-    });
-    form.querySelector('[name="appearanceIconTone"]').value='automatic';
-    form.querySelector('[name="appearanceIconBackgroundCustom"]').checked=false;
+    form.querySelector('[name="appearancePalette"]').value=editScheme==='dark'?'studio-ink':'studio-paper';
     applyAppearanceSelection(form);
     return;
   }
@@ -3944,7 +3734,7 @@ root.addEventListener('click', async event => {
     const previous = state.profile.preferences.launchAtLogin === true;
     try {
       const enabled = await window.oisym?.notifications?.setLaunchAtLogin?.(true);
-      if (!enabled) throw new Error('El sistema no confirmó el inicio automático. Instala O-Isym antes de activar esta opción.');
+      if (!enabled) throw new Error('macOS no confirmó el inicio automático.');
       state.profile.preferences.launchAtLogin = true;
       const saved = await save();
       if (!saved) {
@@ -3968,7 +3758,7 @@ root.addEventListener('click', async event => {
   }
   if (action === 'test-task-notification') {
     const sent=await window.oisym?.notifications?.sendTest?.();
-    showToast(sent?'Notificación de prueba enviada. Si no aparece, revisa los permisos de O-Isym y No molestar en la configuración del sistema.':'No se pudo enviar la notificación de prueba.',''+(sent?'success':'error'));
+    showToast(sent?'Notificación de prueba enviada. Si no aparece, revisa los permisos de macOS.':'No se pudo enviar la notificación de prueba.',''+(sent?'success':'error'));
     return;
   }
   if (action === 'select-profile-admin') { state.selectedProfileId = id; updateShell(); return; }
@@ -4003,16 +3793,17 @@ root.addEventListener('click', async event => {
     const overlay=element('div','profile-modal-backdrop');overlay.dataset.profileModal='true';
     const dialog=element('section','profile-modal');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','new-profile-title');
     const form=element('form','form-card profile-modal-form');form.dataset.form='profile-create';
-    const title=element('h2','','Vamos a crear tu espacio');title.id='new-profile-title';form.append(title,element('p','muted','Primero te conoceremos un poquito y después podrás personalizarlo.'));
-    const one=element('div','profile-wizard-step');one.dataset.profileStep='1';one.append(element('h3','','1. ¿Cómo te llamas?'),field('Nombre del perfil',input('name','Escribe un nombre','text','')));
-    const age=input('age','Tu edad','number','');age.min='1';age.max='120';age.step='1';one.append(field('Edad (opcional)',age),element('p','small-note','Si la indicas, adaptaremos algunas sugerencias y el estilo inicial. No pedimos tu fecha de nacimiento.'));
-    const two=element('div','profile-wizard-step');two.dataset.profileStep='2';two.hidden=true;two.append(element('h3','','2. ¡Elige tu foto!'),element('p','muted','Puedes cambiarla cuando quieras desde los ajustes del perfil.'));buildAvatarPicker(two,'profile-1');
-    const three=element('div','profile-wizard-step');three.dataset.profileStep='3';three.hidden=true;three.append(element('h3','','3. Dale tu estilo'));
-    three.append(field('Estilo visual',select('theme',[{value:'playful',label:'Colorido — alegre y dinámico'},{value:'sky',label:'Cielo — azul y tranquilo'},{value:'warm',label:'Cálido — tonos suaves'},{value:'classic',label:'Clásico — limpio y equilibrado'}],'playful')),field('Color de acento',input('color','','color','#27856b')));
-    const previewRow=element('div','profile-avatar-preview-row'),preview=element('div','profile-avatar profile-avatar-preview','');preview.setAttribute('aria-hidden','true');previewRow.append(preview,element('span','muted','Así se verá tu perfil'));three.append(previewRow);
-    const actions=element('div','form-actions profile-wizard-actions');actions.append(button('Cancelar','cancel-new-profile','button secondary'),button('Atrás','profile-wizard-back','button secondary',{step:'2'}),button('Siguiente','profile-wizard-next','button primary'),button('Crear mi perfil','submit-form','button primary'));
-    form.append(one,two,three,actions);dialog.append(form);overlay.append(dialog);root.append(overlay);
-    $('[data-action="profile-wizard-back"]',form).hidden=true;$('[data-action="submit-form"]',form).hidden=true;
+    const title=element('h2','','Tu nuevo espacio');title.id='new-profile-title';form.append(title,element('p','muted','Elige cómo quieres que se vea tu espacio.'));
+    dialog.classList.add('curated-profile-dialog');form.classList.add('curated-profile-create');
+    const layout=element('div','curated-profile-layout'),identity=element('div','curated-profile-identity'),avatars=element('div','curated-profile-avatars');
+    const preview=element('div','profile-avatar profile-avatar-preview');preview.setAttribute('aria-hidden','true');identity.append(preview,field('Nombre del perfil',input('name','Mi espacio','text','')));
+    const age=input('age','Opcional','number','');age.min='1';age.max='120';age.step='1';identity.append(field('Edad (opcional)',age),element('p','small-note','Se usa únicamente para adaptar sugerencias.'));
+    avatars.append(element('h3','','Elige un avatar'));buildAvatarPicker(avatars,'profile-1');layout.append(identity,avatars);form.append(layout);
+    const themes=element('div','curated-profile-themes');themes.append(element('h3','','Tu ambiente'));
+    const choices=element('div','curated-profile-swatches');
+    Appearance.PRESETS.forEach((p,i)=>{const label=element('label','curated-profile-swatch');const radio=element('input');radio.type='radio';radio.name='preset';radio.value=p.id;radio.checked=i===0;const swatch=element('span','curated-swatch');swatch.style.background='linear-gradient(135deg,'+p.light[4]+','+p.light[5]+')';label.append(radio,swatch,element('span','',p.name));choices.append(label);});
+    themes.append(choices);form.append(themes,input('color','','hidden','#27856b'));
+    const actions=element('div','form-actions profile-wizard-actions');actions.append(button('Cancelar','cancel-new-profile','button secondary'),button('Crear mi perfil','submit-form','button primary'));form.append(actions);dialog.append(form);overlay.append(dialog);root.append(overlay);
     updateProfilePreview(form);$('input[name="name"]',form).focus();
   }
   if (action === 'quick-task') {
@@ -4275,12 +4066,13 @@ root.addEventListener('click', async event => {
     const task = taskById(taskId);
     const activityId = $('#focus-activity')?.value || (task ? task.activityId : null);
     const activity = activityById(activityId);
-    const requestedMinutes = clampNumber($('#focus-duration')?.value, 5, 180, getSuggestedFocusMinutes(state.profile, taskId, activityId));
+    const childFocus=window.OIsymKids?.active(state)===true;
+    const requestedMinutes = clampNumber($('#focus-duration')?.value, 5, childFocus?25:180, childFocus?15:getSuggestedFocusMinutes(state.profile, taskId, activityId));
     if ($('#focus-duration') && (!$('#focus-duration').value || Number($('#focus-duration').value) < 5 || Number($('#focus-duration').value) > 180)) {
       return showToast('Elige una duración entre 5 y 180 minutos.', 'error');
     }
-    state.profile.preferences.focusEndAlarmEnabled = $('.focus-panel input[name="focusEndAlarmEnabled"]')?.checked !== false;
-    state.profile.preferences.focusNotifications = $('.focus-panel input[name="focusNotifications"]')?.checked !== false;
+    if(!childFocus){state.profile.preferences.focusEndAlarmEnabled = $('.focus-panel input[name="focusEndAlarmEnabled"]')?.checked !== false;
+    state.profile.preferences.focusNotifications = $('.focus-panel input[name="focusNotifications"]')?.checked !== false;}
     stopFocusMusicPreview(); stopFocusAlarmPlayback();
     const now = new Date().toISOString();
     const previousProfile = cloneActiveProfile();
@@ -4294,7 +4086,7 @@ root.addEventListener('click', async event => {
     stopFocusMusicPreview(); stopFocusAlarmPlayback();
     const now = new Date().toISOString();
     const previousProfile = cloneActiveProfile();
-    state.profile.activeFocus = { taskId: null, activityTitle: '', isBreak: true, startedAt: now, sessionStartedAt: now, pausedAt: null, elapsedBeforePause: 0, durationSeconds: state.profile.preferences.breakMinutes * 60 };
+    state.profile.activeFocus = { taskId: null, activityTitle: '', isBreak: true, startedAt: now, sessionStartedAt: now, pausedAt: null, elapsedBeforePause: 0, durationSeconds: (window.OIsymKids?.active(state)?5:state.profile.preferences.breakMinutes) * 60 };
     if (!await save()) { restoreActiveProfile(previousProfile); updateShell(); return; }
     syncFocusNotificationSchedule(); startFocusMusic(); updateShell();
   }
@@ -4528,7 +4320,7 @@ root.addEventListener('click', async event => {
   }
 });
 
-document.addEventListener('keydown', async event => {
+document.addEventListener('keydown', event => {
   if (state.view === 'planner' && state.plannerSection === 'board' && !document.querySelector('dialog[open]') && (event.metaKey || event.ctrlKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())) {
     event.preventDefault(); event.stopPropagation();
     if (!event.repeat) restoreIdeaBoardHistory(event.key.toLowerCase() === 'y' || event.shiftKey ? 'redo' : 'undo');
@@ -4560,7 +4352,7 @@ document.addEventListener('keydown', async event => {
     }
     return;
   }
-  if (!state.profile || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!state.profile || window.OIsymKids?.active(state) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   const target = event.target;
   if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
   const key = event.key.toLowerCase();
@@ -4633,13 +4425,7 @@ root.addEventListener('input', event => {
     if (event.target.name==='appearanceMode') {
       refreshAppearanceEditor(appearanceForm,appearanceScheme(event.target.value));
     }
-    const key=appearanceColorFields.find(([name])=>event.target.name==='appearance-'+name)?.[0];
-    if (key) appearanceForm.querySelector('[name="custom-'+key+'"]').checked=true;
-    if (event.target.name==='appearanceIconColor')
-      appearanceForm.querySelector('[name="appearanceIconTone"]').value='custom';
-    if (event.target.name==='appearanceIconBackgroundColor')
-      appearanceForm.querySelector('[name="appearanceIconBackgroundCustom"]').checked=true;
-    applyAppearanceSelection(appearanceForm);
+        applyAppearanceSelection(appearanceForm);
     return;
   }
   if (event.target.closest('[data-profile-modal]')) event.target.closest('[data-profile-modal]').dataset.dirty='true';
@@ -4720,6 +4506,7 @@ root.addEventListener('change', async event => {
   if (event.target.closest('[data-profile-modal]')) event.target.closest('[data-profile-modal]').dataset.dirty='true';
   if ((event.target.name === 'avatarId' || event.target.name === 'color') && (event.target.closest('[data-profile-modal]') || event.target.closest('form[data-form="profile-settings"]'))) updateProfilePreview(event.target.closest('form'));
   if (event.target.id === 'profile-select') {
+    if(window.OIsymKids?.active(state)){event.target.value=state.profile.id;return;}
     const profileId = event.target.value;
     if (!await flushAppearanceChanges()) { event.target.value=state.profile.id; return; }
     if (!await flushIdeaChanges()) { event.target.value = state.profile.id; return; }
@@ -4754,7 +4541,7 @@ root.addEventListener('change', async event => {
     const task = taskById(event.target.value);
     const activityControl = $('#focus-activity');
     if (activityControl) activityControl.value = task?.activityId || '';
-    updateFocusDurationSuggestion();
+    if(!window.OIsymKids?.active(state))updateFocusDurationSuggestion();
   }
   if (event.target.id === 'focus-activity') updateFocusDurationSuggestion();
   if (event.target.name === 'focusEndAlarmEnabled' || event.target.name === 'focusNotifications') {
@@ -4831,6 +4618,7 @@ async function initializeApp(snapshot) {
 
 function openTaskFromReminder(reminder) {
   if (!state.profile) { state.pendingTaskReminder = reminder; return; }
+  if(window.OIsymKids?.active(state)){state.view='kids-home';updateShell();return;}
   const task = reminder && taskById(reminder.taskId);
   // A reminder whose task was deleted must open the original calendar day,
   // never the unrelated Ideas/Pizarrones section.

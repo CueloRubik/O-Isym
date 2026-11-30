@@ -196,7 +196,7 @@ test('workspace groups its navigation and keeps quick capture available outside 
   const r = await renderer(); t.after(r.dispose);
   openCalendar(r, '2026-11-11', 'day');
   assert.ok(r.query('.workspace-shell'));
-  assert.equal(r.queryAll?.('.navigation-group')?.length || r.w.document.querySelectorAll('.navigation-group').length, 3);
+  assert.equal(r.w.document.querySelectorAll('.navigation-group:not([hidden])').length, 3);
   assert.ok(r.query('.topbar-create'));
   assert.equal(r.query('#topbar-view-name').textContent, 'Calendario');
   r.click('[data-action="toggle-sidebar"]');
@@ -222,11 +222,11 @@ test('task inspector reuses the same record and protects unsaved changes', async
   field.value = '2026-11-15';
   field.dispatchEvent(new r.w.Event('input', { bubbles: true }));
   r.w.confirm = () => false;
-  r.click('.task-editor-close'); await r.wait();
+  r.click('.task-editor-close');
   assert.ok(r.query('.task-editor-panel'));
   assert.equal(r.app.state.editingTaskId, task.id);
   r.w.confirm = () => true;
-  r.click('.task-editor-close'); await r.wait();
+  r.click('.task-editor-close');
   assert.equal(r.query('.task-editor-panel'), null);
   assert.equal(r.app.state.profile.tasks[0].scheduledDate, '');
   assert.deepEqual(r.errors, []);
@@ -325,19 +325,19 @@ test('activity and goal editors use the same side panel layout without changing 
 test('appearance gallery previews full themes and immediately updates the workspace', async t => {
   const r=await renderer();t.after(r.dispose);
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  assert.equal(r.w.document.querySelectorAll('.appearance-palette-button').length,18);
-  assert.equal(r.w.document.querySelectorAll('.appearance-palette-scene').length,18);
+  assert.equal(r.w.document.querySelectorAll('.appearance-palette-button').length,6);
+  assert.equal(r.w.document.querySelectorAll('.appearance-palette-scene').length,6);
   const initialAccent=r.w.document.documentElement.style.getPropertyValue('--accent');
-  r.click('[data-action="appearance-palette"][data-palette="orchid"]');
+  r.click('[data-action="appearance-palette"][data-palette="studio-rain"]');
   const currentAccent=r.w.document.documentElement.style.getPropertyValue('--accent');
   const livePreviewAccent=r.query('.appearance-preview').style.getPropertyValue('--preview-accent');
   assert.notEqual(initialAccent,currentAccent);
   assert.equal(currentAccent,livePreviewAccent);
-  assert.equal(r.app.state.profile.preferences.appearancePalette,'orchid');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'forest');
+  assert.equal(r.app.state.profile.preferences.appearancePalette,'studio-rain');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-paper');
   assert.match(r.query('.appearance-save-status').textContent,/Guardando/);
   assert.equal(await r.app.flushAppearanceChanges(),true);
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'orchid');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-rain');
   assert.match(r.query('.appearance-save-status').textContent,/guardados/);
   assert.deepEqual(r.errors,[]);
 });
@@ -349,35 +349,19 @@ test('dark mode immediately applies everywhere and persists without clicking Sav
   dark.checked=true;dark.dispatchEvent(new r.w.Event('change',{bubbles:true}));
   assert.equal(r.app.state.profile.preferences.appearanceMode,'dark');
   assert.equal(r.w.document.documentElement.dataset.scheme,'dark');
-  r.click('[data-action="appearance-palette"][data-palette="midnight"]');
-  assert.equal(r.app.state.profile.preferences.appearancePalette,'midnight');
+  r.click('[data-action="appearance-palette"][data-palette="studio-ink"]');
+  assert.equal(r.app.state.profile.preferences.appearancePalette,'studio-ink');
   const token=r.w.document.documentElement.style.getPropertyValue('--surface');
   assert.equal(token,r.query('.appearance-preview').style.getPropertyValue('--preview-surface'));
   assert.equal(await r.app.flushAppearanceChanges(),true);
   assert.equal(r.saved().profiles[0].preferences.appearanceMode,'dark');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'midnight');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-ink');
   r.app.updateShell();
   assert.equal(r.query('input[name="appearanceMode"][value="dark"]').checked,true);
-  assert.equal(r.query('.appearance-palette-button[data-palette="midnight"]').getAttribute('aria-pressed'),'true');
+  assert.equal(r.query('.appearance-palette-button[data-palette="studio-ink"]').getAttribute('aria-pressed'),'true');
   assert.deepEqual(r.errors,[]);
 });
-test('custom colors apply instantly, are previewed and corrected for low contrast', async t => {
-  const r=await renderer();t.after(r.dispose);
-  r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  const text=r.query('[name="appearance-text"]');
-  const surface=r.query('[name="appearance-surface"]');
-  surface.value='#101010';surface.dispatchEvent(new r.w.Event('input',{bubbles:true}));
-  text.value='#101010';text.dispatchEvent(new r.w.Event('input',{bubbles:true}));
-  assert.equal(r.query('[name="custom-surface"]').checked,true);
-  assert.equal(r.query('[name="custom-text"]').checked,true);
-  assert.ok(r.query('.appearance-contrast-note.warning'));
-  assert.equal(r.w.document.documentElement.style.getPropertyValue('--surface'),'#101010');
-  assert.notEqual(r.w.document.documentElement.style.getPropertyValue('--text'),'#101010');
-  assert.equal(await r.app.flushAppearanceChanges(),true);
-  assert.equal(r.saved().profiles[0].preferences.appearanceColors.text,'#101010');
-  assert.equal(r.saved().profiles[0].preferences.appearanceColors.surface,'#101010');
-  assert.deepEqual(r.errors,[]);
-});
+test('legacy custom colors do not override a curated theme',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.profile.preferences.appearanceColorsByMode.light.page='#101010';r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();assert.equal(r.query('[name="appearance-page"]'),null);assert.notEqual(r.w.document.documentElement.style.getPropertyValue('--page'),'#101010');assert.ok(r.w.document.documentElement.style.getPropertyValue('--studio-glow-a'));assert.deepEqual(r.errors,[]);});
 test('failed appearance autosave reverts only the theme, keeping tasks safe', async t => {
   const r=await renderer();t.after(r.dispose);
   const original=D.createTask({title:'Se conserva'});
@@ -396,23 +380,7 @@ test('failed appearance autosave reverts only the theme, keeping tasks safe', as
   assert.match(r.query('.appearance-save-status').textContent,/No se pudo guardar/);
   assert.deepEqual(r.errors,[]);
 });
-test('reset affects the selected scheme while preserving the other scheme', async t => {
-  const r=await renderer();t.after(r.dispose);
-  r.app.state.profile.preferences.appearanceMode='dark';
-  r.app.state.profile.preferences.appearancePalettes={light:'ocean',dark:'orchid'};
-  await r.app.save();
-  r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  assert.equal(r.query('[name="appearanceEditScheme"]').value,'dark');
-  r.click('[data-action="appearance-reset"]');
-  assert.equal(r.query('input[name="appearanceMode"][value="dark"]').checked,true);
-  assert.equal(r.app.state.profile.preferences.appearancePalettes.dark,'forest');
-  assert.equal(r.app.state.profile.preferences.appearancePalettes.light,'ocean');
-  assert.equal(r.w.document.documentElement.dataset.scheme,'dark');
-  assert.equal(await r.app.flushAppearanceChanges(),true);
-  assert.equal(r.saved().profiles[0].preferences.appearancePalettes.dark,'forest');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalettes.light,'ocean');
-  assert.deepEqual(r.errors,[]);
-});
+test('choosing a curated dark theme preserves the light theme',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.profile.preferences.appearanceMode='dark';r.app.state.profile.preferences.appearancePalettes={light:'ocean',dark:'studio-rain'};r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();r.click('[data-palette="studio-ink"]');assert.equal(r.app.state.profile.preferences.appearancePalettes.dark,'studio-ink');assert.equal(r.app.state.profile.preferences.appearancePalettes.light,'ocean');assert.equal(await r.app.flushAppearanceChanges(),true);assert.deepEqual(r.errors,[]);});
 test('automatic appearance responds instantly to OS changes without losing saved preferences', async t => {
   const r=await renderer();t.after(r.dispose);
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
@@ -436,7 +404,7 @@ test('appearance is isolated between profiles when switching spaces', async t =>
   const r=await renderer();t.after(r.dispose);
   const first=r.app.state.profile;
   first.preferences.appearanceMode='dark';
-  first.preferences.appearancePalette='midnight';
+  first.preferences.appearancePalette='studio-ink';
   const second=D.createProfile('Espacio B');
   second.preferences.appearanceMode='light';
   second.preferences.appearancePalette='rose';
@@ -453,31 +421,15 @@ test('appearance is isolated between profiles when switching spaces', async t =>
   assert.deepEqual(r.errors,[]);
 });
 
-test('profile creation wizard transfers its selected legacy theme into the new palette', async t => {
-  const r=await renderer();t.after(r.dispose);
-  r.click('[data-action="new-profile"]');
-  const wizard=r.query('form[data-form="profile-create"]');
-  assert.ok(wizard);
-  wizard.querySelector('input[name="name"]').value='Segundo perfil';
-  r.click('[data-action="profile-wizard-next"]');
-  r.click('[data-action="profile-wizard-next"]');
-  wizard.querySelector('select[name="theme"]').value='sky';
-  wizard.querySelector('input[name="color"]').value='#225588';
-  submit(r,'form[data-form="profile-create"]');await settle(r);
-  assert.equal(r.app.state.profile.name,'Segundo perfil');
-  assert.equal(r.app.state.profile.preferences.appearancePalette,'ocean');
-  assert.equal(r.app.state.profile.preferences.appearanceColors.accent,'#225588');
-  assert.equal(r.saved().profiles.length,2);
-  assert.deepEqual(r.errors,[]);
-});
+test('single-page profile creation saves the selected preset and avatar',async t=>{const r=await renderer();t.after(r.dispose);r.click('[data-action="new-profile"]');const form=r.query('form[data-form="profile-create"]');form.querySelector('[name="name"]').value='Segundo perfil';form.querySelector('[name="preset"][value="ocean"]').checked=true;r.click('[data-avatar="profile-3"]');submit(r,'form[data-form="profile-create"]');await settle(r);assert.equal(r.app.state.profile.name,'Segundo perfil');assert.equal(r.app.state.profile.preferences.appearancePalette,'ocean');assert.equal(r.app.state.profile.avatarId,'profile-3');assert.equal(r.saved().profiles.length,2);assert.deepEqual(r.errors,[]);});
 
 test('autosave persists color without any manual submit after a short idle interval', async t => {
   const r=await renderer();t.after(r.dispose);
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  r.click('[data-action="appearance-palette"][data-palette="citrus"]');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'forest');
+  r.click('[data-action="appearance-palette"][data-palette="studio-forest"]');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-paper');
   await new Promise(resolve=>setTimeout(resolve,500));
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'citrus');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-forest');
   assert.match(r.query('.appearance-save-status').textContent,/guardados/);
   assert.deepEqual(r.errors,[]);
 });
@@ -486,7 +438,7 @@ test('changing section flushes appearance changes instead of losing them on rere
   const r=await renderer();t.after(r.dispose);
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
   r.click('[data-action="appearance-palette"][data-palette="ocean"]');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'forest');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-paper');
   r.click('[data-action="settings-section"][data-section="planning"]');
   await settle(r);
   assert.equal(r.app.state.settingsSection,'planning');
@@ -533,11 +485,11 @@ test('changing palettes rapidly saves only the latest choice, without altering t
   await r.app.save();
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
   r.click('[data-action="appearance-palette"][data-palette="rose"]');
-  r.click('[data-action="appearance-palette"][data-palette="slate"]');
-  r.click('[data-action="appearance-palette"][data-palette="midnight"]');
-  assert.equal(r.app.state.profile.preferences.appearancePalette,'midnight');
+  r.click('[data-action="appearance-palette"][data-palette="studio-rain"]');
+  r.click('[data-action="appearance-palette"][data-palette="studio-ink"]');
+  assert.equal(r.app.state.profile.preferences.appearancePalette,'studio-ink');
   assert.equal(await r.app.flushAppearanceChanges(),true);
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'midnight');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-ink');
   assert.equal(r.saved().profiles[0].tasks.length,1);
   assert.equal(r.saved().profiles[0].tasks[0].id,task.id);
   assert.deepEqual(r.errors,[]);
@@ -546,10 +498,10 @@ test('changing palettes rapidly saves only the latest choice, without altering t
 test('closing the app flushes a pending appearance change before finishing the board save', async t => {
   const r=await renderer();t.after(r.dispose);
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  r.click('[data-action="appearance-palette"][data-palette="aurora"]');
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'forest');
+  r.click('[data-action="appearance-palette"][data-palette="studio-forest"]');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-paper');
   assert.equal(await r.close(),true);
-  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'aurora');
+  assert.equal(r.saved().profiles[0].preferences.appearancePalette,'studio-forest');
   assert.deepEqual(r.errors,[]);
 });
 
@@ -571,164 +523,30 @@ test('switching profiles flushes the last theme and restores the destination app
   const original=r.app.state.profile;
   const other=D.createProfile('Segundo espacio');
   other.preferences.appearanceMode='dark';
-  other.preferences.appearancePalette='midnight';
+  other.preferences.appearancePalette='studio-ink';
   r.app.state.snapshot.profiles.push(other);
   await r.app.save();
   r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  r.click('[data-action="appearance-palette"][data-palette="lavender"]');
+  r.click('[data-action="appearance-palette"][data-palette="studio-rain"]');
   const selector=r.query('#profile-select');
   selector.value=other.id;
   selector.dispatchEvent(new r.w.Event('change',{bubbles:true}));
   await settle(r);
   assert.equal(r.app.state.profile.id,other.id);
   assert.equal(r.w.document.documentElement.dataset.scheme,'dark');
-  assert.equal(r.saved().profiles.find(p=>p.id===original.id).preferences.appearancePalette,'lavender');
-  assert.equal(r.saved().profiles.find(p=>p.id===other.id).preferences.appearancePalette,'midnight');
+  assert.equal(r.saved().profiles.find(p=>p.id===original.id).preferences.appearancePalette,'studio-rain');
+  assert.equal(r.saved().profiles.find(p=>p.id===other.id).preferences.appearancePalette,'studio-ink');
   assert.deepEqual(r.errors,[]);
 });
 
-test('light and dark palettes and eight colors persist independently',async t=>{
- const r=await renderer();t.after(r.dispose);
- r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
- assert.equal(r.query('.appearance-custom-grid').querySelectorAll('.appearance-color-control').length,8);
- r.click('[data-action="appearance-palette"][data-palette="rose"]');
- const page=r.query('[name="appearance-page"]');
- page.value='#f4f1e8';page.dispatchEvent(new r.w.Event('input',{bubbles:true}));
- assert.equal(r.app.state.profile.preferences.appearanceColorsByMode.light.page,'#f4f1e8');
- assert.equal(r.app.state.profile.preferences.appearancePalettes.light,'rose');
- r.click('[data-action="appearance-edit-scheme"][data-scheme="dark"]');
- r.click('[data-action="appearance-palette"][data-palette="midnight"]');
- const darkPage=r.query('[name="appearance-page"]');
- darkPage.value='#111b2b';darkPage.dispatchEvent(new r.w.Event('input',{bubbles:true}));
- assert.equal(r.app.state.profile.preferences.appearanceColorsByMode.dark.page,'#111b2b');
- assert.equal(r.app.state.profile.preferences.appearanceColorsByMode.light.page,'#f4f1e8');
- assert.equal(r.app.state.profile.preferences.appearancePalettes.dark,'midnight');
- assert.equal(r.app.state.profile.preferences.appearancePalettes.light,'rose');
- assert.equal(r.w.document.documentElement.dataset.scheme,'light');
- r.click('[data-action="appearance-edit-scheme"][data-scheme="light"]');
- assert.equal(r.query('[name="appearance-page"]').value,'#f4f1e8');
- assert.equal(r.query('[name="appearancePalette"]').value,'rose');
- assert.equal(await r.app.flushAppearanceChanges(),true);
- const persisted=r.saved().profiles[0].preferences;
- assert.equal(persisted.appearanceColorsByMode.light.page,'#f4f1e8');
- assert.equal(persisted.appearanceColorsByMode.dark.page,'#111b2b');
- assert.deepEqual(r.errors,[]);
-});
-test('mode change applies the correct saved palette without copying colors across modes',async t=>{
- const r=await renderer();t.after(r.dispose);
- r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
- r.click('[data-action="appearance-palette"][data-palette="rose"]');
- r.click('[data-action="appearance-edit-scheme"][data-scheme="dark"]');
- r.click('[data-action="appearance-palette"][data-palette="midnight"]');
- const lightBackground=r.w.document.documentElement.style.getPropertyValue('--page');
- const radio=r.query('input[name="appearanceMode"][value="dark"]');
- radio.checked=true;radio.dispatchEvent(new r.w.Event('change',{bubbles:true}));
- assert.equal(r.app.state.profile.preferences.appearanceMode,'dark');
- assert.equal(r.query('[name="appearanceEditScheme"]').value,'dark');
- assert.equal(r.query('[name="appearancePalette"]').value,'midnight');
- assert.notEqual(r.w.document.documentElement.style.getPropertyValue('--page'),lightBackground);
- const currentColor=r.w.document.documentElement.style.getPropertyValue('--page');
- assert.equal(r.query('.appearance-preview').style.getPropertyValue('--preview-page'),currentColor);
- assert.equal(await r.app.flushAppearanceChanges(),true);
- assert.equal(r.saved().profiles[0].preferences.appearancePalettes.light,'rose');
- assert.equal(r.saved().profiles[0].preferences.appearancePalettes.dark,'midnight');
- assert.deepEqual(r.errors,[]);
-});
-test('appearance density and corners update instantly and survive persistence',async t=>{
- const r=await renderer();t.after(r.dispose);
- r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
- const density=r.query('[name="appearanceDensity"]');
- density.value='compact';density.dispatchEvent(new r.w.Event('change',{bubbles:true}));
- const radius=r.query('[name="appearanceRadius"]');
- radius.value='square';radius.dispatchEvent(new r.w.Event('change',{bubbles:true}));
- assert.equal(r.w.document.documentElement.dataset.density,'compact');
- assert.equal(r.w.document.documentElement.dataset.radius,'square');
- assert.equal(await r.app.flushAppearanceChanges(),true);
- assert.equal(r.saved().profiles[0].preferences.appearanceDensity,'compact');
- assert.equal(r.saved().profiles[0].preferences.appearanceRadius,'square');
- assert.deepEqual(r.errors,[]);
-});
+test('curated light and dark themes are stored independently',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();r.click('[data-palette="rose"]');const dark=r.query('[name="appearanceMode"][value="dark"]');dark.checked=true;dark.dispatchEvent(new r.w.Event('change',{bubbles:true}));r.click('[data-palette="studio-rain"]');assert.equal(await r.app.flushAppearanceChanges(),true);const p=r.saved().profiles[0].preferences;assert.equal(p.appearancePalettes.light,'rose');assert.equal(p.appearancePalettes.dark,'studio-rain');assert.deepEqual(r.errors,[]);});
+test('changing mode renders the corresponding curated palette',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();r.click('[data-palette="rose"]');const light=r.w.document.documentElement.style.getPropertyValue('--page');const radio=r.query('[name="appearanceMode"][value="dark"]');radio.checked=true;radio.dispatchEvent(new r.w.Event('change',{bubbles:true}));assert.notEqual(r.w.document.documentElement.style.getPropertyValue('--page'),light);assert.equal(r.query('[name="appearancePalette"]').value,'studio-ink');assert.equal(await r.app.flushAppearanceChanges(),true);assert.deepEqual(r.errors,[]);});
+test('curated themes fix density and coordinated corners',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.profile.preferences.appearanceRadius='square';r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();assert.equal(r.query('[name="appearanceRadius"]'),null);assert.equal(r.w.document.documentElement.dataset.radius,'soft');assert.deepEqual(r.errors,[]);});
 
-test('original PNG icons and vector icons switch instantly without recreating the appearance form', async t=>{
-  const r=await renderer();t.after(r.dispose);
-  r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  const form=r.query('.appearance-form');
-  const field=form.querySelector('[name="appearanceIconMode"]');
-  const nav=r.query('[data-action="navigate"][data-view="calendar"]');
-  assert.ok(nav.querySelector('svg.icon-glyph'));
-  field.value='image';
-  field.dispatchEvent(new r.w.Event('change',{bubbles:true}));
-  assert.equal(r.app.state.profile.preferences.appearanceIconMode,'image');
-  assert.equal(r.query('.appearance-form'),form);
-  const bitmap=nav.querySelector('img.icon-bitmap');
-  assert.ok(bitmap);
-  assert.match(bitmap.getAttribute('src'),/assets\/icons\/navigation\/calendar\.png/);
-  assert.ok(r.query('.appearance-icon-examples img.icon-bitmap'));
-  field.value='vector';
-  field.dispatchEvent(new r.w.Event('change',{bubbles:true}));
-  assert.ok(nav.querySelector('svg.icon-glyph'));
-  assert.equal(await r.app.flushAppearanceChanges(),true);
-  assert.equal(r.saved().profiles[0].preferences.appearanceIconMode,'vector');
-  assert.deepEqual(r.errors,[]);
-});
-test('icons can be hidden while navigation labels and actions still work',async t=>{
-  const r=await renderer();t.after(r.dispose);
-  r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  const type=r.query('[name="appearanceIconMode"]');
-  type.value='none';type.dispatchEvent(new r.w.Event('change',{bubbles:true}));
-  const nav=r.query('[data-action="navigate"][data-view="calendar"]');
-  assert.ok(nav.querySelector('.icon-disabled'));
-  assert.match(nav.textContent,/Calendario/);
-  assert.equal(await r.app.flushAppearanceChanges(),true);
-  nav.click();await settle(r);
-  assert.equal(r.app.state.view,'calendar');
-  assert.equal(r.saved().profiles[0].preferences.appearanceIconMode,'none');
-  assert.deepEqual(r.errors,[]);
-});
-test('custom icon colors and background shades are retained for each light and dark scheme',async t=>{
-  const r=await renderer();t.after(r.dispose);
-  r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  const color=r.query('[name="appearanceIconColor"]');
-  color.value='#216c83';color.dispatchEvent(new r.w.Event('input',{bubbles:true}));
-  assert.equal(r.query('[name="appearanceIconTone"]').value,'custom');
-  const background=r.query('[name="appearanceIconBackgroundColor"]');
-  background.value='#cde7eb';background.dispatchEvent(new r.w.Event('input',{bubbles:true}));
-  assert.equal(r.query('[name="appearanceIconBackgroundCustom"]').checked,true);
-  assert.equal(r.app.state.profile.preferences.appearanceIconColorsByMode.light,'#216c83');
-  assert.equal(r.app.state.profile.preferences.appearanceIconBackgroundColorsByMode.light,'#cde7eb');
-  r.click('[data-action="appearance-edit-scheme"][data-scheme="dark"]');
-  const dark=r.query('[name="appearanceIconColor"]');
-  dark.value='#accadd';dark.dispatchEvent(new r.w.Event('input',{bubbles:true}));
-  assert.equal(r.app.state.profile.preferences.appearanceIconColorsByMode.dark,'#accadd');
-  assert.equal(r.app.state.profile.preferences.appearanceIconColorsByMode.light,'#216c83');
-  assert.equal(await r.app.flushAppearanceChanges(),true);
-  const saved=r.saved().profiles[0].preferences;
-  assert.equal(saved.appearanceIconColorsByMode.light,'#216c83');
-  assert.equal(saved.appearanceIconColorsByMode.dark,'#accadd');
-  r.click('[data-action="appearance-edit-scheme"][data-scheme="light"]');
-  assert.equal(r.query('[name="appearanceIconColor"]').value,'#216c83');
-  assert.deepEqual(r.errors,[]);
-});
-test('filled icons, colorful backgrounds and card depth persist and update root attributes',async t=>{
-  const r=await renderer();t.after(r.dispose);
-  r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();
-  for(const [name,value] of [
-    ['appearanceIconVariant','filled'],['appearanceIconTone','accent'],
-    ['appearanceIconBackground','filled'],['appearanceCardStyle','soft']
-  ]){
-    const select=r.query('[name="'+name+'"]');
-    select.value=value;select.dispatchEvent(new r.w.Event('change',{bubbles:true}));
-  }
-  const doc=r.w.document.documentElement;
-  assert.equal(doc.dataset.iconVariant,'filled');
-  assert.equal(doc.dataset.iconTone,'accent');
-  assert.equal(doc.dataset.iconBackground,'filled');
-  assert.equal(doc.dataset.cardStyle,'soft');
-  assert.equal(await r.app.flushAppearanceChanges(),true);
-  assert.equal(r.saved().profiles[0].preferences.appearanceIconVariant,'filled');
-  assert.equal(r.saved().profiles[0].preferences.appearanceCardStyle,'soft');
-  assert.deepEqual(r.errors,[]);
-});
+test('curated iconography stays vector even for older image preferences',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.profile.preferences.appearanceIconMode='image';r.app.updateShell();assert.ok(r.query('[data-view="calendar"] svg.icon-glyph'));assert.equal(r.w.document.documentElement.dataset.iconMode,'vector');assert.deepEqual(r.errors,[]);});
+test('older hidden-icon preferences do not remove curated navigation icons',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.profile.preferences.appearanceIconMode='none';r.app.updateShell();const nav=r.query('[data-view="calendar"]');assert.ok(nav.querySelector('svg'));nav.click();await settle(r);assert.equal(r.app.state.view,'calendar');assert.deepEqual(r.errors,[]);});
+test('custom icon color controls are no longer exposed',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();assert.equal(r.query('[name="appearanceIconColor"]'),null);assert.equal(r.query('[name="appearanceIconBackgroundColor"]'),null);assert.equal(r.w.document.documentElement.dataset.iconTone,'automatic');assert.deepEqual(r.errors,[]);});
+test('preset tokens provide consistent depth and duotone icons',async t=>{const r=await renderer();t.after(r.dispose);r.app.state.view='settings';r.app.state.settingsSection='appearance';r.app.updateShell();assert.equal(r.w.document.documentElement.dataset.iconVariant,'duotone');assert.equal(r.w.document.documentElement.dataset.cardStyle,'soft');assert.ok(r.w.document.documentElement.style.getPropertyValue('--studio-panel-shadow'));assert.deepEqual(r.errors,[]);});
 test('today completed tasks and Focus use structured themed card markup',async t=>{
   const r=await renderer();t.after(r.dispose);
   const task=D.createTask({title:'Terminada'});

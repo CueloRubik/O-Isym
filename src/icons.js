@@ -6,6 +6,10 @@
   // Line icons inherit currentColor. They do not need brightness/invert filters,
   // which caused the solid white squares seen in the dark navigation.
   const SHAPES = {
+    more: [['circle',{cx:5,cy:12,r:1.3,fill:'currentColor'}],['circle',{cx:12,cy:12,r:1.3,fill:'currentColor'}],['circle',{cx:19,cy:12,r:1.3,fill:'currentColor'}]],
+    sidebar: [['rect',{x:3,y:4,w:18,h:16,rx:3}],['path',{d:'M9 4v16 M5.5 8h1 M5.5 11h1 M5.5 14h1'}]],
+    expand: [['path',{d:'M9 3H3v6 M15 3h6v6 M3 15v6h6 M21 15v6h-6'}]],
+    minimize: [['path',{d:'M3 9h6V3 M21 9h-6V3 M9 21v-6H3 M15 21v-6h6'}]],
     'today': [['rect',{x:3,y:4,w:18,h:17,rx:2}],['path',{d:'M8 2v4 M16 2v4 M3 10h18 M8 15l2.5 2.5L16 12'}]],
     'calendar': [['rect',{x:3,y:4,w:18,h:17,rx:2}],['path',{d:'M8 2v4 M16 2v4 M3 10h18 M7 14h3 M14 14h3 M7 18h3'}]],
     'tasks': [['rect',{x:4,y:3,w:16,h:18,rx:2}],['path',{d:'M8 8h.01 M11 8h5 M8 13l1.5 1.5L12 12 M14 13h3 M8 18h9'}]],
@@ -50,10 +54,11 @@
     'fit-view': [['path',{d:'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5 M8 8h8v8H8z'}]],
     'center': [['circle',{cx:12,cy:12,r:8}],['path',{d:'M12 2v5 M12 17v5 M2 12h5 M17 12h5'}]]
   };
+  const STUDIO_NAV = {"today":[["path",{"d":"M4 19h16M6 16a6 6 0 0 1 12 0Z"}],["path",{"d":"M12 2v3M4.6 5.2l2 2M19.4 5.2l-2 2M2 12h3M19 12h3"}]],"calendar":[["rect",{"x":3,"y":5,"w":18,"h":16,"rx":3}],["path",{"d":"M3 10h18M7 3v4M17 3v4M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2"}]],"tasks":[["rect",{"x":3,"y":4,"w":18,"h":17,"rx":2.5}],["path",{"d":"m6 9 1.6 1.6L11 7.2M13 9h4M6 15h3m4 0h4M6 18h3m4 0h4"}]],"activities":[["path",{"d":"M4 6 12 2l8 4v12l-8 4-8-4Z"}],["path",{"d":"m4 6 8 4 8-4M12 10v12M8 4l8 4v5"}]],"goals":[["circle",{"cx":11,"cy":13,"r":8}],["path",{"d":"M13.5 9.5a4 4 0 1 0 1.5 4.3M11 13l9-9M17 4h3v3"}]],"dashboard":[["rect",{"x":3,"y":4,"w":18,"h":16,"rx":3}],["path",{"d":"M7 7h4v4H7zM14 12h4v5h-4zM8 14l3 2m2-8 4 1"}]],"timer":[["circle",{"cx":12,"cy":13,"r":8.5}],["path",{"d":"M9 2h6M12 8v5l3.5 2M19 5l1.5 1.5"}]],"insights":[["path",{"d":"M3 20h18M4 18v-5l4-3 4 3 5-8 3 2v11Z"}],["path",{"d":"m4 13 4-3 4 3 5-8 3 2M7 17v1m5-1v1m5-6v6"}]],"profiles":[["circle",{"cx":9,"cy":8,"r":3.4}],["path",{"d":"M3 20v-2a6 6 0 0 1 12 0v2M17 5a3.2 3.2 0 0 1 0 6.4M17.5 14.5a5 5 0 0 1 3.5 4.7V20"}]],"settings":[["path",{"d":"M9.5 3h5l.6 2.5 2 .9 2.2-1.1 2.5 4.3-1.8 1.8v2.2l1.8 1.8-2.5 4.3-2.2-1.1-2 .9-.6 2.5h-5l-.6-2.5-2-.9-2.2 1.1-2.5-4.3L4 13.6v-2.2L2.2 9.6l2.5-4.3 2.2 1.1 2-.9Z"}],["circle",{"cx":12,"cy":12.5,"r":3.1,"fill":"var(--ui-sidebar)"}]]};
   const TAGS={path:'path',circle:'circle',rect:'rect'};
   function glyph(path, documentRef, className='ui-icon', alt='') {
     const name=String(path).split('/').pop().replace(/\.png$/,'');
-    const shapes=SHAPES[name];
+    const shapes=className.split(/\s+/).includes('nav-icon-image') && STUDIO_NAV[name] || SHAPES[name];
     if(!shapes) return null;
     const ns='http://www.w3.org/2000/svg';
     const svg=documentRef.createElementNS(ns,'svg');
