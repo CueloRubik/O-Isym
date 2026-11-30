@@ -428,3 +428,7 @@ html.oisym-android[data-scheme] #app.kids-focus-full .mobile-navigation{display:
 html.oisym-android[data-scheme] #app.kids-focus-full .kids-focus-layout{flex:1}
 html.oisym-android[data-scheme] #app.kids-focus-full .kids-focus-stage{height:100%;flex:1}
 html.oisym-android[data-scheme] #app.kids-focus-full .kids-focus-rail{display:none!important}
+
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main[data-view="tasks"],html.oisym-android[data-scheme] #app.compact-studio .workspace-main[data-view="focus"]{overflow-y:auto}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main[data-view="today"] .dashboard-grid{flex:none}
+html.oisym-android[data-scheme] #app.compact-studio .workspace-main .task-toolbar .button{min-height:44px}
