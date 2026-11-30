@@ -1,0 +1,2 @@
+# Everyday Desk
+One daily workspace with Plan, Review and Completed views, optional schedule disclosure, direct shortcuts, and a searchable activity catalog (existing 156 ideas plus 36 for ordinary profiles). Activities can be saved as reusable templates or added directly to a chosen date. Existing data model, planners, focus, goals and profiles remain. New illustrated PNG resources for books, calendar and cup plus existing flower, board and goal illustrations. No release/version changes.
