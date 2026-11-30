@@ -598,7 +598,7 @@ function buildShell() {
   sidebar.setAttribute('aria-label', 'Menú de O-Isym');
 
   const brand = element('div', 'brand workspace-brand');
-  brand.append(element('div', 'brand-mark', 'O'));
+  const mark=element('div','brand-mark');mark.append(iconImage('app.png','','brand-logo'));brand.append(mark);
   const brandCopy = element('div', 'brand-copy');
   brandCopy.append(element('strong', '', 'O-Isym'), element('span', '', 'Tu espacio de organización'));
   brand.append(brandCopy);
