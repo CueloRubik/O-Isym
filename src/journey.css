@@ -49,3 +49,47 @@
 #app[data-kids="false"] .workspace-main:not([data-view^="kids-"]){background:linear-gradient(128deg,#71aabe18,transparent 48%,#64d4bd12)}
 .j-trail.j-valley{background-image:url(valley.webp)}
 #app #main-content .j-pair .j-lake.j-sun{background:linear-gradient(95deg,#161939ef,#29336182 65%,transparent),url(valley.webp) center 60%/cover!important}
+#app #main-content .vista,.crew{
+ --tint:#134e62;color:white;background:linear-gradient(105deg,#12273bf5,var(--tint) 50%,#20314d44),url(lake.webp) center 62%/cover;
+ border-radius:20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px 24px;grid-column:1/-1;margin-bottom:16px;box-shadow:0 8px 22px #1834531c;overflow-wrap:anywhere
+}
+#app #main-content :is(.v-focus,.v-planner,.v-settings,.v-profiles){--tint:#483d77;background-image:linear-gradient(100deg,#181f40ef,#463775b0,#23234a44),url(valley.webp)}
+#app #main-content :is(.v-goals,.v-activities){--tint:#12665b}
+#app #main-content .vista h2,.crew h2{color:white!important;margin:4px 0;font-size:23px;letter-spacing:-.03em}
+#app .vista small{color:#b8f1df!important;font-weight:700;letter-spacing:.14em}
+.vista-actions,.crew-live{display:flex;gap:8px;flex-wrap:wrap}
+.crew-live{width:100%;font-variant-numeric:tabular-nums}
+.crew-live:empty{display:none}
+#app .vista button,.crew button,.crew-live span{background:#152748d9;border:1px solid #ffffff59;color:white;border-radius:14px;padding:11px 15px;font-weight:600;cursor:pointer}
+#app .vista button:last-child,.crew button:first-of-type{background:linear-gradient(130deg,#d8ffed,#8ee0de);color:#12364c}
+#app .vista button:hover,.crew button:hover{outline:2px solid #ffcf92}
+dialog.crew{display:none;margin:auto;width:min(440px,92vw);max-height:90vh;border:0;background:linear-gradient(145deg,#172444,#176061);color:white}
+dialog.crew[open]{display:grid;grid-template-columns:1fr;align-content:start}
+.crew::backdrop{background:#06162999;backdrop-filter:blur(6px)}
+.crew p,.crew label{color:white;margin:0;line-height:1.5}
+.crew input:not([type=checkbox]),.crew select{background:#fff;color:#183353;width:100%;padding:12px;border-radius:12px;border:0}
+.crew-list label{display:flex;gap:9px;padding:8px;align-items:center}
+.crew-list input{width:20px;height:20px;accent-color:teal}
+.team-log{padding:16px;border:1px solid #72a8ad70;border-radius:16px;margin-bottom:16px;grid-column:1/-1}
+.team-log summary{cursor:pointer;font-weight:700}
+#app #main-content :is(.task-row,.ideas-board-card,.calendar-card,.calendar-detail-card,.goal-card,.activity-card,.profile-card,.settings-panel,.focus-panel){
+ border-radius:19px!important;box-shadow:0 6px 18px #112d4810!important;border:1px solid #8ba9c342!important;
+ background-image:linear-gradient(125deg,#62c3cc14,transparent 55%,#9288ec0d)!important
+}
+#app #main-content .task-row{border-left:4px solid #3eac9a!important;margin-bottom:8px;padding:15px!important}
+#app #main-content .calendar-day{border-radius:13px!important}
+#app #main-content .calendar-day.selected{box-shadow:inset 0 0 0 2px #3baba5!important}
+#app #main-content .ideas-board-card{border-top:5px solid #8673cc!important}
+#app #main-content .ideas-board-card:nth-child(even){border-top-color:#399b91!important}
+#app #main-content .ideas-canvas-viewport{background-image:radial-gradient(#8795bc55 1px,transparent 1px),linear-gradient(145deg,#589cbe11,#af76ad15)!important;background-size:22px 22px,cover!important}
+#app #focus-clock{letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 5px 28px #5bd6cc42}
+#app .focus-panel{border-radius:26px!important}
+#app .settings-nav-item.active{box-shadow:inset 4px 0 #45bba9}
+@media(max-width:650px){#app #main-content .vista{padding:14px}#app .vista button{padding:9px;font-size:12px}}
+.fast-tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 16px;grid-column:1/-1}
+#app .fast-tools button{padding:9px 15px;border-radius:14px;flex:1;cursor:pointer;background:#6099b41a;color:inherit;border:1px solid #789dac40;font-weight:600}
+#app .fast-tools button:is(:hover,[aria-pressed=true]){background:linear-gradient(130deg,#224677,#197469);color:white}
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.crew .memory-grid button{aspect-ratio:1;font-size:24px;padding:0;background:#143145;color:white}
+.crew .memory-grid button:disabled{background:#387269;opacity:.7}
+#app .journey .j-actions button{font-size:13px;padding:9px 12px}
