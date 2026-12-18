@@ -63,7 +63,7 @@ else (() => {
     const title = node('div', '', 'j-head');
     const lead = node('div', '');
     lead.append(node('small', full ? 'HISTORIAL PERSONAL' : 'RETO DIARIO'),
-      node('h2', full ? 'Tu constancia' : done ? '¡Llegaste al lago!' : 'Camino al lago'));
+      node('h2', full ? 'Tu constancia' : done ? '¡Ruta completada!' : 'Camino al lago'));
     title.append(lead, node('strong', current + (current === 1 ? ' día de racha' : ' días de racha')));
     box.append(title);
     const summary = key => {
@@ -80,6 +80,7 @@ else (() => {
       // Each completed day reveals one segment of the panorama.
       const trail = node('div','','j-trail');
       const monday = shiftDate(today,-((new Date().getDay()+6)%7));
+      if (Math.floor(Date.parse(monday) / 604800000) % 2) trail.classList.add('j-valley');
       for (let i=0;i<7;i++) {
         const key = shiftDate(monday,i);
         const segment = node('span','LMXJVSD'[i]+' '+Number(key.slice(-2)),wins.has(key)?'won':'');
