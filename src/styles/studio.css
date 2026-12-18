@@ -64,7 +64,7 @@ html[data-scheme] .workspace-main[data-view="today"] .today-metric-value{font-si
 html[data-scheme] .workspace-main[data-view="today"] .dashboard-grid{grid-template-columns:minmax(0,1.65fr) minmax(220px,.9fr);gap:26px}
 html[data-scheme] .workspace-main[data-view="today"] :is(.dashboard-main,.dashboard-side){gap:17px}
 html[data-scheme] .workspace-main[data-view="today"] .dashboard-main>.card,html[data-scheme] .workspace-main[data-view="today"] .dashboard-side>.card:not(.focus-card){background:transparent;border:0;border-bottom:1px solid var(--line);box-shadow:none;border-radius:0;padding:0 0 17px}
-html[data-scheme] .workspace-main[data-view="today"] .focus-card{background:linear-gradient(180deg,rgba(18,30,28,.30),rgba(18,30,28,.78)),url("../../assets/studio/desk.svg") center/cover;color:#fff;border:0;box-shadow:none;padding:19px;min-height:178px}
+html[data-scheme] .workspace-main[data-view="today"] .focus-card{background:linear-gradient(180deg,rgba(18,30,28,.30),rgba(18,30,28,.78)),url("../retreat-2.webp") center/cover;color:#fff;border:0;box-shadow:none;padding:19px;min-height:178px}
 html[data-scheme] .workspace-main[data-view="today"] .focus-card :is(h3,p,.eyebrow,.focus-teaser-icon){color:#fff}
 html[data-scheme] .workspace-main[data-view="today"] .focus-card .button{background:#fff;color:#25382e;border:0}
 html[data-scheme] .workspace-main .focus-panel{background:transparent;box-shadow:none;border:0;padding:0;display:flex;align-items:stretch;gap:14px}
