@@ -1,47 +1,52 @@
-# O-Isym — Centro de organización del proyecto
+# O-Isym
 
-Este repositorio contiene varias líneas de trabajo de O-Isym. **La rama `main` es el centro de documentación y organización del proyecto; no contiene el código de las aplicaciones.**
+O-Isym es una aplicación de organización personal con perfiles, tareas, calendario, actividades, metas, Focus y pizarrones de ideas.
 
-## Dónde está cada cosa
+## Estado del repositorio
 
-| Rama | Contenido | ¿Modificar código aquí? |
-|---|---|---|
-| `main` | Organización, hoja de ruta, especificaciones y ejemplos de datos | No |
-| `oisym-mac-intel` | Código y recursos de la versión macOS Intel | Sí, para esa versión |
-| `oisym-mac-universal` | Código y recursos de la versión macOS Universal | Sí, para esa versión |
-| `oisym-windows` | Código y recursos de la versión Windows x64 | Sí, para esa versión |
-| `oisym-website` | Sitio web de O-Isym | Solo para la web |
-| `planning/*` | Propuestas de documentación y organización antes de incorporarlas a `main` | No |
+- **`development`**: base de código en desarrollo, compartida por macOS y Windows.
+- **`main`**: todavía conserva documentación de una organización anterior; está pendiente su migración controlada a rama estable de código.
+- **`oisym-website`**: página de descargas, desplegada por separado.
+- **`oisym-mac-intel`, `oisym-mac-universal`, `oisym-windows`**: ramas antiguas conservadas como respaldo. No se deben actualizar como copias separadas.
 
-Las ramas de las tres aplicaciones se conservan tal como están. No se mezclan ni se sincronizan automáticamente: cada una puede tener configuraciones, iconos, empaquetado o ajustes propios de su plataforma.
+Consulta [la estrategia de Releases](docs/RELEASE-STRATEGY.md) antes de fusionar ramas o publicar una versión.
 
-## Documentación principal
+## Instalar y probar
 
-- [Hoja de ruta](docs/ROADMAP.md)
-- [Planificador de ideas](docs/IDEAS-PLANNER.md)
-- [Formato de intercambio .oisym](docs/OISYM-FILE-FORMAT.md)
-- [Organización de ramas](docs/BRANCH-STRATEGY.md)
-- [Estructura del repositorio](docs/REPOSITORY-STRUCTURE.md)
-- [Archivo .oisym de ejemplo](examples/blank-project.oisym)
+Node.js 18.x y npm. Instala desde la raíz del proyecto:
 
-## Orden de prioridades
+```bash
+npm ci
+npm test
+npm start
+```
 
-1. Construir el Planificador de ideas y el formato `.oisym`.
-2. Auditar la compatibilidad de Windows.
-3. Mejorar planificación diaria, calendario y Focus.
-4. Explorar Isym Kids y, mucho más adelante, la miniacademia.
+## Compilar desde el mismo código
 
-Consulta la [hoja de ruta completa](docs/ROADMAP.md) para conocer los detalles.
+Los instaladores se crean desde esta misma rama. Los iconos deben estar disponibles localmente en la raíz: `app.icns` para macOS y `app.ico` para Windows.
 
-## Reglas importantes
+| Destino | Comando |
+| --- | --- |
+| Mac Intel x64 | `npm run build:mac` |
+| Mac universal (Intel y Apple Silicon) | `npm run build:mac:universal` |
+| Windows x64 NSIS | `npm run build:win` |
+| Windows x64 portable | `npm run build:win:portable` |
 
-- No poner código de aplicación en `main`.
-- No modificar una rama de plataforma al trabajar en otra.
-- No borrar ni reemplazar código de una versión sin comprobar antes el objetivo y crear respaldo cuando corresponda.
-- Las propuestas de organización se trabajan en ramas `planning/*` y se incorporan a `main` mediante Pull Request.
-- Mantener los datos del usuario y la compatibilidad como prioridades.
-- O-Isym sigue siendo un proyecto personal: no hay presión por comercializarlo ni por seguir fechas artificiales.
+Las compilaciones se guardan en `dist/`. La existencia de un comando **no certifica** que el instalador haya pasado pruebas. Windows requiere validar el error anterior de permisos de winCodeSign. Para macOS, compilar en Mac; para Windows, preferir un runner Windows. La compilación universal y las notificaciones requieren validación en los dispositivos destino.
 
-## Código y descargas
+## Desarrollo y recursos
 
-Para trabajar en una aplicación, abre la rama correspondiente a su plataforma. Para consultar planes y decisiones del proyecto, comienza aquí, en `main`.
+- `electron/`: proceso principal, almacenamiento, IPC y notificaciones.
+- `src/`: interfaz, reglas de aplicación y Focus.
+- `assets/avatars/`: avatares.
+- `assets/icons/`: iconos de navegación, acciones e ideas.
+- `assets/audio/`: música y alarmas.
+- `tests/`: pruebas.
+- `docs/`: documentación funcional y técnica.
+- `docs/RELEASE-STRATEGY.md`: ramas, instaladores y publicación.
+
+La aplicación guarda datos localmente y mantiene copias de respaldo. Antes de probar instaladores nuevos, exporta una copia de tus datos.
+
+## Descargas públicas
+
+La página de O-Isym está en https://polite-caramel-67d540.netlify.app/ . Las nuevas versiones deben publicarse mediante una GitHub Release con instaladores comprobados; solo entonces se actualizan los enlaces del sitio. No anunciar una versión de `development` como estable.
