@@ -1,0 +1,49 @@
+#app #main-content .j-lake {
+  background:linear-gradient(95deg,#091f3cf5,#103c57c9 42%,#11345412 90%),url(lake.webp) center 54%/cover!important;
+  border:0!important;border-radius:24px!important;min-height:205px!important;
+  box-shadow:0 12px 30px #102c5020!important;padding:26px!important;
+  display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center;gap:10px
+}
+#app #main-content .j-lake.j-sun{background-position:center,center 78%!important}
+#app #main-content .j-lake :is(h1,.eyebrow,.progress-label,span,strong){color:white!important}
+#app .j-lake :is(.desk-welcome-art,.view-title-icon){display:none!important}
+#app #main-content .j-lake .progress-wrap{width:min(340px,100%)!important}
+#app #main-content .j-lake .button{background:#fff!important;color:#113654!important}
+#app #main-content .journey {
+  display:grid;gap:13px;background:linear-gradient(116deg,#163253,#174c63 60%,#15665f);
+  padding:clamp(16px,3vw,28px);color:white;border-radius:23px;margin:12px 0;grid-column:1/-1;
+  box-shadow:0 9px 25px #12284418;min-width:0
+}
+#app #main-content .journey :is(h2,p,small,b,strong){color:#f4ffff!important;margin:0;line-height:1.45}
+#app #main-content .journey small{color:#abe6dd!important;letter-spacing:.06em;font-weight:650}
+#app #main-content .journey h2{font-size:clamp(20px,2vw,28px);letter-spacing:-.035em}
+.j-head,.j-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.j-head{justify-content:space-between}
+.j-head strong{background:#ffffff19;padding:9px 15px;border-radius:30px}
+#app .journey button{background:#ffffff18;color:white;border:1px solid #ffffff29;border-radius:13px;font:inherit;font-weight:600;cursor:pointer;padding:10px 16px;min-height:39px}
+#app .journey .j-actions button:first-child,#app .journey button.j-hit{background:linear-gradient(120deg,#b9fada,#65dccb);color:#073e42}
+#app .journey button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid #ffe2a6;outline-offset:1px}
+#app .journey button:disabled{opacity:.35;cursor:default}
+.j-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+#app .j-grid button{padding:6px 0;min-width:0}
+#app .j-grid [aria-current]{border:2px solid #ffdc94}
+#app .workspace-sidebar .nav-item.active,#app #main-content .button.primary{background:linear-gradient(115deg,#3058ac,#137879)!important;color:white!important;border-color:transparent!important}
+#app .workspace-sidebar .nav-item.active .nav-label{color:white!important}
+@media(max-width:560px){#app .journey .j-actions button{flex:auto;padding:9px;font-size:13px}}
+.j-trail{display:grid;grid-template-columns:repeat(7,1fr);overflow:hidden;border-radius:14px;background:url(lake.webp) center 57%/cover}
+#app .j-trail span{display:grid;align-items:end;text-align:center;min-height:68px;padding:7px 0;background:#0d2946c9;backdrop-filter:grayscale(1);color:white;font-size:13px;font-weight:650;border-right:1px solid #ffffff36}
+#app .j-trail span.won{background:linear-gradient(transparent,#08162eab);backdrop-filter:none}
+#app .j-trail span[aria-current]{box-shadow:inset 0 -4px #ffcb82;color:#ffdfab}
+#app #main-content .j-pair{display:grid;gap:16px;grid-column:1/-1;margin-bottom:18px}
+#app #main-content .j-pair :is(.journey,.j-lake){grid-column:auto;margin:0!important;min-width:0}
+@media(min-width:1080px){
+ #app #main-content .j-pair{grid-template-columns:minmax(0,1fr) minmax(430px,1.12fr)}
+ #app #main-content .j-pair .journey{padding:20px;gap:10px}
+ #app #main-content .j-pair .j-lake{background-position:center,70% 62%!important}
+ #app #main-content .j-pair .j-sun{background-position:center,70% 85%!important}
+}
+#app #main-content .j-pair .j-lake h1{white-space:normal;overflow-wrap:anywhere}
+#app #main-content .j-pair .j-lake .button.primary{background:#edfdfb!important;color:#0b4450!important}
+#app .workspace-sidebar .nav-item.active .icon-glyph{color:white!important}
+#app[data-kids="false"] .workspace-sidebar{background:linear-gradient(165deg,#6193be1f,#55c8b412),var(--studio-panel,var(--surface,#edf3f8))}
+#app[data-kids="false"] .workspace-main:not([data-view^="kids-"]){background:linear-gradient(128deg,#71aabe18,transparent 48%,#64d4bd12)}
