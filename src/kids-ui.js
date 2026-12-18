@@ -22,7 +22,7 @@ function prepare(s,root){
  lastView=s.view;root.dataset.kids=enabled?'true':'false';
  for(const group of root.querySelectorAll('.navigation-group')){const item=group.querySelector('.nav-item');group.hidden=enabled!==Boolean(item&&views.includes(item.dataset.view));}
  root.querySelector('.kids-header-stats')?.remove();
- if(enabled){const k=K.normalize(s.profile.kids),bar=node('div','kids-header-stats');const switcher=btn('Cambiar perfil',()=>{},'kids-switch-profile','profiles');switcher.dataset.action='navigate';switcher.dataset.view='kids-family';switcher.title='Cambiar de perfil con acceso familiar';switcher.setAttribute('aria-label','Cambiar perfil');bar.append(switcher);bar.append(counter('flame',k.days.length,'Días organizados (acumulados)'));if(k.parent.rewards)bar.append(counter('spark',K.balance(k),'Chispas disponibles'));root.querySelector('.workspace-topbar')?.append(bar);}
+ if(enabled){const k=K.normalize(s.profile.kids),bar=node('div','kids-header-stats');const switcher=btn('Cambiar perfil',()=>{},'kids-switch-profile','profiles');switcher.dataset.action='navigate';switcher.dataset.view='kids-family';switcher.title='Cambiar de perfil con acceso familiar';switcher.setAttribute('aria-label','Cambiar perfil');bar.append(switcher);bar.append(counter('flame',K.streak(k,D().localDate(),D().shiftDate),'Racha actual'));if(k.parent.rewards)bar.append(counter('spark',K.balance(k),'Gemas disponibles'));root.querySelector('.workspace-topbar')?.append(bar);}
  const brand=root.querySelector('.brand-copy strong');if(brand)brand.textContent=enabled?'Isym Kids':'O-Isym';
  const main=root.querySelector('#main-content');if(main&&!enabled)main.classList.remove('kids-main');
  const top=root.querySelector('.topbar-actions');if(top){top.querySelector('.kids-return-desktop')?.remove();if(adultId===s.profile.id){const b=node('button','button secondary kids-return-desktop','Volver a Kids');b.type='button';b.dataset.action='enable-kids';top.prepend(b);}}
@@ -54,17 +54,17 @@ function taskRow(ctx,t,date){const row=node('div','kids-task'+(t.status==='done'
 function home(main,ctx){
  const p=current(ctx),k=data(ctx),date=ctx.localDate(),tasks=todays(ctx,date),done=tasks.filter(x=>x.status==='done').length;
  const hero=node('section','kids-hero');hero.dataset.art=k.art||'sunset';const text=append(node('div','kids-hero-copy'),node('span','kids-kicker',new Date(date+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})),node('h1','','¡Hola, '+p.name+'!'),node('p','','Tu día, a tu ritmo.'));
- hero.append(text,decorativeArt(k.art));main.append(hero);
+ hero.append(text,sprite(Number(k.portrait?.slice(4))||Number(current(ctx).avatarId?.split('-')[1])||1));main.append(hero);
  const layout=node('div','kids-home-layout'),day=node('section','kids-day'),top=node('div','kids-section-top');
  top.append(append(node('div'),node('h2','','Mi plan'),node('p','kids-muted',done+' / '+tasks.length+' listas')),k.parent.allowAdd?btn('Añadir',()=>go(ctx,'kids-catalog'),'kids-primary','add'):null);day.append(top);
  const progress=node('div','kids-progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Actividades completadas');progress.setAttribute('aria-valuenow',String(tasks.length?Math.round(done/tasks.length*100):0));const fill=node('span');fill.style.width=(tasks.length?done/tasks.length*100:0)+'%';progress.append(fill);day.append(progress);
  const list=node('div','kids-task-list');if(!tasks.length)list.append(append(node('div','kids-empty'),icon('today','kids-empty-icon'),node('strong','','Tu día está libre'),node('p','','Puedes añadir una actividad o disfrutar de tiempo libre.')));tasks.forEach(t=>list.append(taskRow(ctx,t,date)));day.append(list);
  const aside=node('aside','kids-side');
- const week=node('section','kids-week');week.append(node('h2','','Mi camino'),counter('flame',k.days.length,'Días organizados'),node('small','kids-muted','Cada día cuenta.'));
- const days=node('div','kids-week-days');for(let i=6;i>=0;i--){const d=D().shiftDate(date,-i),marked=k.days.includes(d),dot=node('span','kids-week-day'+(marked?' marked':''),new Date(d+'T12:00:00').toLocaleDateString('es-MX',{weekday:'narrow'}));dot.title=d+(marked?' · Día organizado':'');days.append(dot);}week.append(days);aside.append(week);
+ const week=node('section','kids-week');week.append(node('h2','','Mi camino'),counter('flame',K.streak(k,date,D().shiftDate),'Días de racha'),node('small','kids-muted','Cada día cuenta.'));
+ const days=node('div','kids-week-days');for(let i=6;i>=0;i--){const d=D().shiftDate(date,-i),marked=k.days.includes(d),dot=node('span','kids-week-day'+(marked?' marked':''),new Date(d+'T12:00:00').toLocaleDateString('es-MX',{weekday:'narrow'}));dot.title=d+(marked?' · Día organizado':'');if(k.protectedDays.includes(d)){dot.replaceChildren(sprite(24));dot.title=d+' · Protegido';}days.append(dot);}week.append(days);aside.append(week);
  aside.append(shortcut('Focus','Un rato de calma','timer','focus',()=>go(ctx,'kids-focus')));
  aside.append(shortcut('Brain Start','Una pregunta curiosa','goals','brain',()=>go(ctx,'kids-brain')));
- if(k.parent.rewards)aside.append(shortcut('Premios','Decora tu espacio','spark','reward',()=>go(ctx,'kids-rewards')));
+ if(k.parent.rewards)aside.append(shortcut('Premios','Gemas y escudos','spark','reward',()=>go(ctx,'kids-rewards')));
  layout.append(day,aside);main.append(layout);
 }
 function addCatalog(ctx,item,date,assigned=false){const k=data(ctx);if(!assigned&&(!k.parent.allowAdd||!k.parent.allowed.includes(item.category)))return;
@@ -99,32 +99,52 @@ function brain(main,ctx){
  panel.append(answer,hint,feedback,append(node('div','kids-brain-controls'),btn('Pista',()=>{hint.hidden=!hint.hidden;},'kids-button'),btn('Otra pregunta',()=>{brainIndex++;ctx.updateShell();},'kids-button'),btn('Volver a mi día',()=>go(ctx,'kids-home'),'kids-button')));
  const art=append(node('aside','kids-brain-art'),decorativeArt('comet'),node('h2','','La curiosidad cuenta'),node('p','','No necesitas acertar todo. Puedes parar cuando quieras.'));layout.append(panel,art);main.append(layout);
 }
+function sprite(index){
+ const img=node('span','cast-tile');
+ img.style.backgroundPosition=((index-1)%6*20)+'% '+Math.floor((index-1)/6)*100/3+'%';
+ return img;
+}
 function rewards(main,ctx){
- const k=data(ctx);main.append(title('Mis premios','Elige un ambiente para tu espacio.'));
+ const k=data(ctx),today=D().localDate(),move=D().shiftDate;
+ main.append(title('Tienda de gemas','Gana una gema por actividad elegible, hasta tres al día.'));
  if(!k.parent.rewards){main.append(node('p','kids-note','Tu familia desactivó las recompensas.'));return;}
- const summary=node('div','kids-reward-top');summary.append(counter('spark',K.balance(k),'Chispas disponibles'),node('span','kids-muted',k.unlocked.length+' de '+K.REWARDS.length+' ambientes'));main.append(summary);
- const grid=node('div','kids-reward-grid');K.REWARDS.forEach(r=>{const owned=k.unlocked.includes(r.id),selected=k.art===r.id,card=node('article','kids-reward'+(selected?' selected':''));
- const art=decorativeArt(r.symbol);art.style.setProperty('--reward-tint',r.color);card.append(art,node('h2','',r.name));
- if(owned)card.append(append(node('div','kids-owned'),symbol('check'),node('span','',selected?'En uso':'Colección')));
- else if(r.cost===0)card.append(node('span','kids-muted','Libre'));else card.append(counter('spark',r.cost,'Precio: '+r.cost+' chispas'));
- const b=btn(owned?(selected?'En uso':'Usar'):'Elegir',()=>change(ctx,next=>{if(next.unlocked.includes(r.id)){next.art=r.id;return{kids:next};}const redeemed=K.redeem(next,r.id);return redeemed?{kids:redeemed}:null;},'Ambiente seleccionado'),'kids-primary');b.disabled=selected||(!owned&&K.balance(k)<r.cost);card.append(b);grid.append(card);});main.append(grid);
+ const summary=node('div','kids-reward-top');
+ summary.append(counter('spark',K.balance(k),'Gemas disponibles'),node('strong','',K.streak(k,today,move)+' días de racha'));
+ main.append(summary);
+ const grid=node('div','goods');
+ for(const item of [{id:'shield',name:'Escudo de racha',index:24,cost:3},...K.SHOP]){
+  const shield=item.id==='shield',owned=k.unlocked.includes(item.id),selected=k.portrait===item.id;
+  const available=K.purchase(k,item.id,today,move);
+  const card=node('article','goods-item');
+  const label=shield?'Proteger ayer':selected?'Volver al original':owned?'Usar':'Comprar y usar';
+  const submit=btn(label,()=>change(ctx,next=>{
+   const result=K.purchase(next,item.id,D().localDate(),move);
+   return result?{kids:result}:null;
+  },shield?'Racha protegida':'Avatar actualizado'),'kids-primary');
+  submit.disabled=!available;
+  card.append(sprite(item.index),node('h2','',item.name),
+   node('small','',shield?'Recupera ayer si completaste anteayer y faltaste ayer.':'Avatar exclusivo'),
+   owned?node('strong','',selected?'En uso':'En tu colección'):counter('spark',item.cost,'Gemas'),submit);
+  grid.append(card);
+ }
+ main.append(grid);
 }
 function symbol(kind){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 40 40');svg.setAttribute('class','kids-symbol kids-symbol-'+kind);svg.setAttribute('aria-hidden','true');
  const shapes=kind==='flame'?[['M21 2C25 13 35 15 35 26A15 15 0 0 1 5 26C5 19 10 14 13 10c0 8 4 9 5 9 3-5 3-11 3-17Z','#f68c4b'],['M20 17c2 5 9 8 9 14a9 9 0 0 1-18 0c0-5 4-9 9-14Z','#ffda72']]:kind==='spark'?[['M20 2 25 14 38 20 25 25 20 38 15 25 2 20 15 14Z','#eeb34d'],['M20 8 23 17 31 20 23 23 20 31 17 23 9 20 17 17Z','#fff2b1']]:[['M7 20l9 9L34 11','none']];
  for(const [d,fill] of shapes){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('fill',fill);if(kind==='check'){p.setAttribute('stroke','#4caa83');p.setAttribute('stroke-width','5');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');}svg.append(p);}return svg;
 }
-function counter(kind,value,label){const x=node('div','kids-counter');x.setAttribute('aria-label',label+': '+value);x.title=label;x.append(symbol(kind),node('strong','',value));return x;}
+function counter(kind,value,label){const x=node('div','kids-counter');x.setAttribute('aria-label',label+': '+value);x.title=label;x.append(kind==="spark"?sprite(23):symbol(kind),node('strong','',value));return x;}
 function shortcut(label,sub,glyph,style,fn){const b=btn('',fn,'kids-shortcut kids-shortcut-'+style);b.replaceChildren(glyph==='spark'?symbol('spark'):icon(glyph,'kids-shortcut-icon'),append(node('span','kids-shortcut-copy'),node('strong','',label),node('small','',sub)),node('span','kids-chevron','›'));return b;}
 function leaveFull(){if(!focusFull)return;focusFull=false;document.getElementById('app')?.classList.remove('kids-focus-full');if(document.fullscreenElement)document.exitFullscreen?.()?.catch?.(()=>{});}
 document.addEventListener('fullscreenchange',()=>{if(focusFull&&!document.fullscreenElement)leaveFull();});
 document.addEventListener('keydown',e=>{if(focusFull&&e.key==='Escape'){e.preventDefault();leaveFull();}});
-const scenes=[['forest','Bosque','desk.svg'],['night','Noche','night.svg'],['flower','Flor','holowaychuk.jpg'],['light','Luz','adams.jpg']];
+const scenes=['retreat-0','retreat-1','retreat-2','retreat-3','lake','valley'].map((name,i)=>[i?'scene'+i:'forest',name,name+'.webp']);
 function focusView(main,ctx){
  const p=current(ctx),f=p.activeFocus,remaining=f?ctx.remaining(f):focusMinutes*60;
  const layout=node('div','kids-focus-layout'),stage=node('section','kids-focus-stage'),rail=node('aside','kids-focus-rail');
  const clock=node('div','kids-focus-clock',String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'));clock.id='focus-clock';clock.setAttribute('role','timer');
- function applyScene(){const s=scenes.find(x=>x[0]===focusScene)||scenes[0];stage.style.backgroundImage='linear-gradient(150deg,#121c2860,#111b2f9c),url("assets/studio/'+s[2]+'")';}
+ function applyScene(){const s=scenes.find(x=>x[0]===focusScene)||scenes[0];stage.style.backgroundImage='linear-gradient(150deg,#121c2860,#111b2f9c),url("src/'+s[2]+'")';}
  applyScene();const full=btn('',()=>{if(focusFull){leaveFull();return;}focusFull=true;document.getElementById('app')?.classList.add('kids-focus-full');try{document.documentElement.requestFullscreen?.()?.catch?.(()=>{});}catch{}},'kids-focus-full-button','expand');full.setAttribute('aria-label','Pantalla completa o salir');full.title='Pantalla completa (Esc para salir)';
  const action=(label,glyph,id,cls='kids-focus-action')=>{const b=btn(label,()=>{},cls,glyph);b.dataset.action=id;b.disabled=ctx.state.focusFinishing===true;return b;};
  const label=node('p','kids-focus-label',f?(f.isBreak?'Descanso':f.pausedAt?'En pausa':'A concentrarse'):'Un momento de calma');
@@ -132,7 +152,10 @@ function focusView(main,ctx){
  stage.append(full,label,clock,actions);
  const task=node('select','kids-field');task.id='focus-task';task.setAttribute('aria-label','Actividad');const free=node('option','','Libre');free.value='';task.append(free);p.tasks.filter(t=>t.status==='pending'||t.id===f?.taskId).forEach(t=>{const o=node('option','',t.title);o.value=t.id;task.append(o);});task.value=f?f.taskId||'':focusTask;task.disabled=!!f;task.addEventListener('change',()=>{focusTask=task.value;});rail.append(node('h2','','Actividad'),task);
  const duration=node('input');duration.type='hidden';duration.id='focus-duration';duration.value=String(f?Math.round(f.durationSeconds/60):focusMinutes);const chips=node('div','kids-duration-chips');[5,10,15,20,25].forEach(m=>{const b=btn(String(m),()=>{focusMinutes=m;duration.value=String(m);clock.textContent=String(m).padStart(2,'0')+':00';for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b));},'kids-duration');b.setAttribute('aria-label',m+' minutos');b.setAttribute('aria-pressed',String(m===Number(duration.value)));b.disabled=!!f;chips.append(b);});rail.append(node('h2','','Minutos'),duration,chips);
- const gallery=node('div','kids-focus-scenes');scenes.forEach(s=>{const b=btn('',()=>{focusScene=s[0];applyScene();for(const el of gallery.children)el.setAttribute('aria-pressed',String(el===b));},'kids-focus-scene');const thumb=node('span','kids-focus-thumb');thumb.style.backgroundImage='url("assets/studio/'+s[2]+'")';b.replaceChildren(thumb,node('span','',s[1]));b.setAttribute('aria-pressed',String(s[0]===focusScene));gallery.append(b);});rail.append(node('h2','','Ambiente'),gallery);
+ for(const delta of [-1,1]){
+  const arrow=btn(delta<0?'◀':'▶',()=>{focusScene=scenes[(scenes.findIndex(x=>x[0]===focusScene)+delta+scenes.length)%scenes.length][0];applyScene();},'scene-arrow');
+  arrow.setAttribute('aria-label',delta<0?'Fondo anterior':'Fondo siguiente');arrow.dataset.side=delta;stage.append(arrow);
+ }
  const music=node('select','kids-field');music.name='focusMusicTrack';music.setAttribute('aria-label','Música');const mute=node('option','','Silencio');mute.value='';music.append(mute);for(const t of ctx.music){const o=node('option','',t.name);o.value=t.id;music.append(o);}music.value=p.preferences.focusMusicTrack||'';music.disabled=!!f;
  const volume=node('input','kids-volume');volume.type='range';volume.name='focusMusicVolume';volume.min='0';volume.max='100';volume.step='5';volume.value=p.preferences.focusMusicVolume??35;volume.setAttribute('aria-label','Volumen');
  rail.append(node('h2','','Música'),music,volume,node('small','kids-muted','Puedes parar cuando quieras.'));
@@ -155,7 +178,7 @@ function family(main,ctx){
  const [pinWrap,pin]=field(k.parent.pin?'Cambiar PIN (6–12 dígitos)':'Crear PIN (6–12 dígitos)','password');pin.inputMode='numeric';pin.autocomplete='new-password';pin.maxLength=12;
  const [confirmWrap,confirmPin]=field('Confirmar PIN','password');confirmPin.inputMode='numeric';confirmPin.maxLength=12;
  left.append(pinWrap,confirmWrap,btn('Guardar PIN',async()=>{if(busy||!authorized(ctx))return;if(pin.value!==confirmPin.value){ctx.showToast('Los PIN no coinciden.','error');return;}let record;busy=true;try{record=await K.createPin(pin.value,window.crypto);}catch(e){ctx.showToast(e.message,'error');return;}finally{busy=false;}unlockedId=p.id;await change(ctx,next=>{next.parent.pin=record;return{kids:next};},'PIN guardado');},'kids-primary'));
- const [allowWrap,allow]=checkbox('Puede añadir actividades a su día',k.parent.allowAdd),[rewardWrap,reward]=checkbox('Activar monedas y colección',k.parent.rewards);left.append(allowWrap,rewardWrap,node('h3','','Categorías disponibles'));
+ const [allowWrap,allow]=checkbox('Puede añadir actividades a su día',k.parent.allowAdd),[rewardWrap,reward]=checkbox('Activar gemas y colección',k.parent.rewards);left.append(allowWrap,rewardWrap,node('h3','','Categorías disponibles'));
  const categoryChecks=K.CATEGORIES.map(c=>{const [w,i]=checkbox(c.name,k.parent.allowed.includes(c.id));left.append(w);return[c.id,i];});
  left.append(btn('Guardar controles',()=>{if(!authorized(ctx))return;change(ctx,next=>{next.parent.allowAdd=allow.checked;next.parent.rewards=reward.checked;next.parent.allowed=categoryChecks.filter(([,i])=>i.checked).map(([id])=>id);return{kids:next};},'Controles guardados');},'kids-primary'));
  left.append(node('p','kids-muted','El PIN protege los controles dentro de la aplicación. No sustituye las cuentas y controles del sistema operativo.'));

@@ -327,6 +327,11 @@ if (typeof document !== 'undefined') (() => {
       const live=el('div','','crew-live');clocks(live);head.append(live);
     }
     head.prepend(info,actions);main.prepend(head);
+    if(id==='focus'||id==='tasks'||id==='calendar'||id==='activities'||id==='profiles'){
+      head.classList.add('compact-family');
+      info.remove();
+    }else if(id!=='planner')head.remove();
+    if(id==='planner'){head.classList.add('compact-family');info.remove();}
     const tools=el('div','','fast-tools');
     const filter=main.querySelector('#task-filter');
     if(id==='tasks'&&filter){
@@ -365,7 +370,10 @@ if (typeof document !== 'undefined') (() => {
     if(id==='planner'){
       for(const b of main.querySelectorAll('.ideas-library-header-actions button'))actions.prepend(b);
     }
-    if(tools.children.length)head.after(tools);
+    if(tools.children.length){
+      if(id==='focus')main.querySelector('.focus-panel')?.append(tools);
+      else head.after(tools);
+    }
     if(['profiles','activities','tasks','calendar'].includes(id))team(main);
   }
   function decorate(render,id,meta){

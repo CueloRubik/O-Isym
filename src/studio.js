@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const scenes=[{id:'desk',name:'Ventana al bosque',file:'desk.svg'},{id:'adams',name:'Paisaje I',file:'adams.jpg'},{id:'holowaychuk',name:'Paisaje II',file:'holowaychuk.jpg'},{id:'night',name:'Noche tranquila',file:'night.svg'},{id:'plain',name:'Sin imagen',file:''}];
+const scenes=['retreat-0','retreat-1','retreat-2','retreat-3','lake','valley'].map((name,i)=>({id:['desk','coast','cabin','night','lake','valley'][i],file:name+'.webp'}));
 let immersive=false,profile='',idle,stage=null,scene='desk';
 const root=()=>document.getElementById('app');
 const key=()=> 'oisym.studio.scene.'+profile;
@@ -9,7 +9,7 @@ function applyScene(value,save=true){
  scene=scenes.some(s=>s.id===value)?value:'desk';
  if(save)try{localStorage.setItem(key(),scene);}catch{}
  const s=scenes.find(s=>s.id===scene);
- if(stage){stage.dataset.scene=scene;stage.style.backgroundImage=s.file?'linear-gradient(180deg,rgba(12,20,28,.34),rgba(12,20,28,.52)),url("assets/studio/'+s.file+'")':'none';}
+ if(stage){stage.dataset.scene=scene;stage.style.backgroundImage=s.file?'linear-gradient(180deg,rgba(12,20,28,.34),rgba(12,20,28,.52)),url("src/'+s.file+'")':'none';}
  document.querySelectorAll('.studio-scene-choice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===scene)));
 }
 function icon(name){return window.OIsymIcons?.glyph(name,document,'studio-icon')||document.createTextNode('');}
@@ -29,18 +29,23 @@ function sync(main,id){
  profile=String(id);stage=main.querySelector('.studio-focus-stage');if(!stage)return;
  const panel=main.querySelector('.focus-panel'),toolbar=document.createElement('div');toolbar.className='studio-stage-tools';
  const expand=document.createElement('button');expand.type='button';expand.className='studio-tool studio-expand';expand.addEventListener('click',e=>{if(immersive)leave();else enter();if(e.detail>0)expand.blur();});toolbar.append(expand);stage.append(toolbar);
- const gallery=document.createElement('div');gallery.className='studio-scene-gallery';
- scenes.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='studio-scene-choice';b.dataset.scene=s.id;const preview=document.createElement('span');preview.className='studio-scene-thumb';if(s.file)preview.style.backgroundImage='url("assets/studio/'+s.file+'")';const label=document.createElement('span');label.textContent=s.name;b.append(preview,label);b.addEventListener('click',()=>applyScene(s.id));gallery.append(b);});
+ for(const delta of [-1,1]){
+  const arrow=node('button','scene-arrow',delta<0?'◀':'▶');
+  arrow.type='button';arrow.dataset.side=delta;
+  arrow.setAttribute('aria-label',delta<0?'Fondo anterior':'Fondo siguiente');
+  arrow.onclick=()=>{applyScene(scenes[(scenes.findIndex(s=>s.id===scene)+delta+scenes.length)%scenes.length].id);reveal();};
+  stage.append(arrow);
+ }
  const rail=node('aside','compact-focus-rail');
  const fields=[...panel.children].filter(e=>e.classList.contains('field'));
  const hint=panel.querySelector('.focus-hint');if(hint)hint.classList.add('compact-secondary-note');
  const music=panel.querySelector('.focus-music-settings'),alarm=panel.querySelector('.focus-alarm-settings'),heading=panel.querySelector('.focus-settings-heading');
  if(heading)heading.remove();
  const top=node('div','compact-focus-fields');top.append(node('h2','','Sesión'),...fields);if(hint)top.append(hint);rail.append(top);
- const picker=node('div','compact-focus-scenes');picker.append(node('h2','','Ambiente'),gallery);rail.append(picker);
  if(music){const selectField=music.querySelector('[name="focusMusicTrack"]')?.closest('.field');const volumeField=music.querySelector('[name="focusMusicVolume"]')?.closest('.field');const quick=node('div','compact-focus-sound');quick.append(node('h2','','Música'));if(selectField)quick.append(selectField);if(volumeField)quick.append(volumeField);rail.append(quick);}
  const extra=node('div','compact-focus-extra');const history=main.querySelector('.compact-focus-history'),stats=main.querySelector('.focus-stats');
  if(music||alarm)extra.append(pop('Sonido y alarmas',[music,alarm]));if(stats||history)extra.append(pop('Historial',[stats,history]));rail.append(extra);
+ const presets=panel.querySelector('.fast-tools');if(presets)top.append(presets);
  panel.append(rail);applyScene(read(),false);update();
 }
 

@@ -604,16 +604,29 @@ const priorityClass = value => 'priority-' + (value || 'medium');
 const avatarMark = profile => ({ leaf: '❧', book: '▤', compass: '⌖', spark: '✳', wave: '≈' }[profile.avatarId] || String(profile.name || 'O').trim().charAt(0).toUpperCase() || 'O');
 const isImageAvatar = id => /^profile-(?:[1-9]|1[0-8])$/.test(String(id || ''));
 const makeAvatarImage = id => {
-  const image=element('img','avatar-image');
-  image.src='assets/avatars/profile-'+String(id).replace('profile-','')+'.png';
-  image.alt='';image.draggable=false;
-  image.onerror=()=>{
-    const fallback=element('span','avatar-image avatar-fallback','P');
-    fallback.setAttribute('aria-hidden','true');
-    image.replaceWith(fallback);
-  };
-  return image;
+ const n=Number(String(id).replace(/^(profile-|cast)/,''))||1;
+ const image=element('span','avatar-image cast-tile');
+ image.style.backgroundPosition=((n-1)%6*20)+'% '+Math.floor((n-1)/6)*100/3+'%';
+ return image;
 };
+function portrait(p){
+ const fallback=1+Math.max(0,state.snapshot.profiles.findIndex(item=>item.id===p.id))%18;
+ return makeAvatarImage(p.kids?.portrait||(isImageAvatar(p.avatarId)?p.avatarId:"profile-"+fallback));
+}
+function chooseSpace(){
+ if(window.OIsymKids?.canSwitch(state)===false)return;
+ const dialog=element('dialog','crew spaces');
+ dialog.append(element('h2','','¿Quién va a entrar?'));
+ const grid=element('div','space-grid');
+ for(const p of state.snapshot.profiles){
+  const item=element('button','space-choice');item.type='button';
+  item.append(portrait(p),element('strong','',p.name),element('small','',p.activeFocus?'Focus activo':p.id===state.profile.id?'En uso':'Entrar'));
+  item.onclick=()=>{dialog.close();const select=$('#profile-select');select.value=p.id;select.dispatchEvent(new Event('change',{bubbles:true}));};
+  grid.append(item);
+ }
+ const close=element('button','','Cerrar');close.onclick=()=>dialog.close();
+ dialog.append(grid,close);document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
+}
 const updateProfilePreview = form => {
   const avatarId=$('input[name="avatarId"]',form)?.value||'profile-1';
   $$('.avatar-choice',form).forEach(choice=>{const selected=choice.dataset.avatar===avatarId;choice.classList.toggle('selected',selected);choice.setAttribute('aria-pressed',String(selected));});
@@ -751,9 +764,10 @@ function updateShell() {
   let avatar = $('.profile-avatar', profileBox);
   if (!avatar) { avatar = element('div', 'profile-avatar'); profileBox.insertBefore(avatar, profileSelect); }
   avatar.replaceChildren();
-  if (isImageAvatar(state.profile.avatarId)) avatar.append(makeAvatarImage(state.profile.avatarId));
-  else avatar.textContent = avatarMark(state.profile);
-  avatar.setAttribute('aria-label', 'Avatar del perfil ' + state.profile.name);
+  avatar.tabIndex=0;avatar.setAttribute('role','button');avatar.title='Cambiar perfil';
+  avatar.onclick=chooseSpace;avatar.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();chooseSpace();}};
+  avatar.append(portrait(state.profile));
+  avatar.setAttribute('aria-label', 'Cambiar perfil · ' + state.profile.name);
   root.dataset.audience = getAgeBand(state.profile.age);
   root.dataset.theme = state.profile.preferences.theme || 'classic';
   applyProfileAppearance();
@@ -918,8 +932,25 @@ function renderTaskList(parent, tasks, options = {}) {
     menu.append(trigger, choices);
     actions.append(menu);
     row.append(check, content, actions);
+    row.dataset.priority=task.priority;
+    if(parent.id==='tasks-results'){
+      const date=task.scheduledDate||task.dueDate;
+      const key=task.status==='done'?'Hechas':!date?'Sin fecha':date<localDate()?'Vencidas':date===localDate()?'Hoy':'Después';
+      row.dataset.lane=key;
+    }
     list.append(row);
   });
+  if(parent.id==='tasks-results'){
+    list.classList.add('task-lanes');
+    const rows=[...list.children];
+    for(const key of ['Vencidas','Hoy','Después','Sin fecha','Hechas']){
+      const items=rows.filter(row=>row.dataset.lane===key);
+      if(!items.length)continue;
+      const lane=element('section','lane');
+      lane.append(element('h3','',key+' · '+items.length),...items);
+      list.append(lane);
+    }
+  }
   parent.append(list);
 }
 
@@ -1219,7 +1250,11 @@ function renderCalendar(main) {
       cell.setAttribute('aria-pressed', String(key === selected));
       cell.setAttribute('aria-label', dateLabel(key) + ', ' + items.length + ' tareas');
       cell.append(element('span', 'calendar-number', day));
-      if (items.some(item => item.timed)) cell.append(element('span', 'calendar-count', 'Con horario'));
+      if(items.length){
+        const first=items[0].task;
+        const preview=element('span','day-peek',(first.startTime?first.startTime+' ':'')+first.title);
+        preview.title=items.map(x=>x.task.title).join(' · ');cell.append(preview);
+      }
       if (items.some(item => item.deadline && !item.scheduled)) cell.append(element('span', 'meta-chip due-date-chip', 'Vencimientos'));
       if (items.length) cell.append(element('span', 'calendar-count', items.length + (items.length === 1 ? ' tarea' : ' tareas')));
       grid.append(cell);
@@ -1334,6 +1369,15 @@ function renderIdeaBoardCanvas(main, board) {
   help.addEventListener('click', () => { helpText.hidden = !helpText.hidden; help.setAttribute('aria-expanded', String(!helpText.hidden)); });
   help.setAttribute('aria-expanded', 'false');
   toolbar.append(editingTools, connectionTools, navigationTools, filterTools, helpText);
+  const zen=element('button','button secondary','Ocultar paneles');
+  zen.type='button';
+  zen.onclick=()=>{
+   const hidden=main.classList.toggle('board-zen');
+   zen.textContent=hidden?'Mostrar paneles':'Ocultar paneles';
+   window.dispatchEvent(new Event('resize'));
+  };
+  toolbar.append(zen);
+  main.classList.remove('board-zen');
   main.append(toolbar);
 
   const syncHistoryControls = () => {
@@ -2166,6 +2210,9 @@ function renderIdeaBoardLibrary(main) {
     open.append(iconImage('navigation/dashboard.png', '', 'ideas-board-preview-icon'), element('span', 'ideas-board-open-label', 'Abrir pizarrón'));
     const title = element('div', 'ideas-board-card-title');
     title.append(element('h3', '', board.title), element('span', 'muted', board.nodes.length + ' elementos'));
+    const sample=element('div','board-sample');
+    for(const note of board.nodes.slice(0,3))sample.append(element('span','',String(note.title||note.text||note.type).slice(0,42)));
+    if(sample.children.length)open.replaceChildren(sample);
     item.append(open, title);
     if (board.description) item.append(element('p', 'muted ideas-board-description', board.description));
     const footer = element('div', 'ideas-board-card-footer');
@@ -2615,6 +2662,8 @@ function renderGoals(main) {
   if(!goals.length)list.append(empty('Todavía no tienes objetivos','Define uno pequeño y concreto para comenzar.'));
   goals.forEach(goal=>{
     const row=element('div','goal-row');
+    const percent=Math.min(100,Math.round(100*goal.progress/goal.target));
+    const dial=element('strong','goal-dial',percent+'%');dial.style.setProperty('--score',percent+'%');row.append(dial);
     const top=element('div','goal-top');
     top.append(element('strong','',goal.title),element('span','muted',goal.progress+' / '+goal.target+' '+goal.unit));
     const track=element('div','progress-track'),fill=element('div','progress-fill');
@@ -2777,8 +2826,7 @@ function renderProfiles(main) {
     item.setAttribute('aria-pressed', String(isSelected));
     const avatar = element('span', 'profile-admin-avatar');
     avatar.style.backgroundColor = profile.color || '#27856b';
-    if (isImageAvatar(profile.avatarId)) avatar.append(makeAvatarImage(profile.avatarId));
-    else avatar.textContent = avatarMark(profile);
+    avatar.append(portrait(profile));
     const copy = element('span', 'profile-admin-copy');
     copy.append(element('strong', '', profile.name), element('small', '', isActive ? 'En uso' : 'Perfil independiente'));
     item.append(avatar, copy);
@@ -2791,8 +2839,7 @@ function renderProfiles(main) {
   const detail = card('profile-detail-panel curated-profile-detail');
   const avatar = element('div', 'profile-detail-avatar');
   avatar.style.backgroundColor = selected.color || '#27856b';
-  if (isImageAvatar(selected.avatarId)) avatar.append(makeAvatarImage(selected.avatarId));
-  else avatar.textContent = avatarMark(selected);
+  avatar.append(portrait(selected));
   const identity = element('div', 'profile-detail-identity');
   identity.append(avatar, element('div', 'profile-detail-name'));
   const nameBlock = identity.lastChild;

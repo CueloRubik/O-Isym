@@ -25,17 +25,45 @@ function normalize(raw){
  const custom=unique((Array.isArray(v.custom)?v.custom:[]).filter(x=>x&&str(x.id,80)&&str(x.title)).map(x=>({id:str(x.id,80),title:str(x.title),category:CATEGORIES.some(c=>c.id===x.category)?x.category:'escuela',minutes:whole(x.minutes,5,120,15),eligible:x.eligible===true})), 'id',100);
  const exercises=unique((Array.isArray(v.exercises)?v.exercises:[]).filter(x=>x&&str(x.id,80)&&str(x.question,300)&&['choice','text','truefalse','order','match'].includes(x.type)).map(x=>({id:str(x.id,80),type:x.type,question:str(x.question,300),options:(Array.isArray(x.options)?x.options:[]).map(o=>str(o,120)).filter(Boolean).slice(0,8),answer:str(x.answer,300),hint:str(x.hint,200),explanation:str(x.explanation,300)})).filter(x=>x.answer),'id',100);
  const credits=unique((Array.isArray(v.credits)?v.credits:[]).filter(x=>x&&str(x.taskId,100)&&validDate(x.date)).map(x=>({taskId:str(x.taskId,100),date:x.date,amount:1})),'taskId',3000);
- const rewardIds=new Set(REWARDS.map(x=>x.id));
+ const rewardIds=new Set([...REWARDS,...SHOP].map(x=>x.id));
  const unlocked=[...new Set((Array.isArray(v.unlocked)?v.unlocked:[]).filter(x=>rewardIds.has(x)))];
  const days=[...new Set((Array.isArray(v.days)?v.days:[]).filter(validDate))].sort().slice(-3000);
- return {enabled:v.enabled===true,parent:{pin,allowAdd:p.allowAdd!==false,rewards:p.rewards!==false,allowed:Array.isArray(p.allowed)?[...new Set(p.allowed.filter(x=>CATEGORIES.some(c=>c.id===x)))]:CATEGORIES.map(c=>c.id)},custom,exercises,credits,unlocked,days,art:unlocked.includes(v.art)?v.art:'',};
+ return {enabled:v.enabled===true,parent:{pin,allowAdd:p.allowAdd!==false,rewards:p.rewards!==false,allowed:Array.isArray(p.allowed)?[...new Set(p.allowed.filter(x=>CATEGORIES.some(c=>c.id===x)))]:CATEGORIES.map(c=>c.id)},custom,exercises,credits,unlocked,days,
+ protectedDays:[...new Set((Array.isArray(v.protectedDays)?v.protectedDays:[]).filter(validDate))].sort().slice(-1000),
+ portrait:SHOP.some(r=>r.id===v.portrait)&&unlocked.includes(v.portrait)?v.portrait:'',
+ art:unlocked.includes(v.art)?v.art:'',};
 }
 function fold(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 function search(k,q='',category='all',parent=false){
  k=normalize(k);const query=fold(q).trim().split(/\s+/).filter(Boolean);
  return [...CATALOG,...k.custom].filter(x=>(parent||k.parent.allowed.includes(x.category))&&(category==='all'||category===x.category)&&query.every(w=>fold(x.title+' '+(CATEGORIES.find(c=>c.id===x.category)?.name||'')).includes(w)));
 }
-function balance(k){k=normalize(k);return Math.max(0,k.credits.length-k.unlocked.reduce((sum,id)=>sum+(REWARDS.find(r=>r.id===id)?.cost||0),0));}
+const SHOP=['Draco','Luna','Sombra','Merlín'].map((name,i)=>({name,id:'cast'+(19+i),cost:4+i,index:19+i}));
+function purchase(raw,id,today,move){
+ const k=normalize(raw);
+ if(!k.parent.rewards)return null;
+ if(id==='shield'){
+  const gap=move(today,-1);
+  if(balance(k)<3||k.days.includes(gap)||k.protectedDays.includes(gap)||!k.days.includes(move(today,-2)))return null;
+  k.protectedDays.push(gap);
+ }else{
+  const item=SHOP.find(r=>r.id===id);
+  if(!item)return null;
+  if(!k.unlocked.includes(id)){
+    if(balance(k)<item.cost)return null;
+    k.unlocked.push(id);
+  }
+  k.portrait=k.portrait===id?'':id;
+ }
+ return k;
+}
+function streak(k,today,move){
+ const all=new Set([...k.days,...k.protectedDays]);
+ let d=all.has(today)?today:move(today,-1),n=0;
+ while(all.has(d)&&n<4000){n++;d=move(d,-1);}
+ return n;
+}
+function balance(k){k=normalize(k);return Math.max(0,k.credits.length-3*k.protectedDays.length-k.unlocked.reduce((sum,id)=>sum+([...REWARDS,...SHOP].find(r=>r.id===id)?.cost||0),0));}
 function noteCompletion(raw,task,date){
  const k=normalize(raw);if(!task?.id||!validDate(date))return k;
  if(!k.days.includes(date)&&k.days.length<3000)k.days.push(date);k.days.sort();
@@ -69,5 +97,5 @@ async function digest(pin,salt,crypto){
 }
 async function createPin(pin,crypto){if(!/^\d{6,12}$/.test(pin))throw Error('Usa entre 6 y 12 números.');if(!crypto?.subtle)throw Error('El dispositivo no ofrece almacenamiento criptográfico compatible.');const salt=hex(crypto.getRandomValues(new Uint8Array(16)));return {salt,hash:await digest(pin,salt,crypto)};}
 async function verifyPin(pin,record,crypto){if(!record||!/^\d{6,12}$/.test(pin)||!crypto?.subtle)return false;const hash=await digest(pin,record.salt,crypto);let diff=0;for(let i=0;i<hash.length;i++)diff|=hash.charCodeAt(i)^record.hash.charCodeAt(i);return diff===0;}
-return {CATEGORIES,CATALOG,REWARDS,BRAIN,normalize,search,balance,noteCompletion,redeem,weeklyDays,check,createPin,verifyPin};
+return {SHOP,purchase,streak,CATEGORIES,CATALOG,REWARDS,BRAIN,normalize,search,balance,noteCompletion,redeem,weeklyDays,check,createPin,verifyPin};
 });
