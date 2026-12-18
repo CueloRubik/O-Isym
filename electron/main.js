@@ -92,7 +92,7 @@ function createWindow(options = {}) {
     minHeight: 560,
     resizable: true,
     icon: process.platform === 'win32' ? windowsIconPath : appIconPath,
-    autoHideMenuBar: process.platform === 'win32',
+    autoHideMenuBar: process.platform !== 'darwin',
     show: options.show !== false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

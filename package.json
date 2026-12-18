@@ -10,7 +10,8 @@
     "test": "node --test",
     "build:win": "node scripts/build-windows.cjs nsis",
     "build:win:portable": "node scripts/build-windows.cjs portable",
-    "build:win:dir": "node scripts/build-windows.cjs dir"
+    "build:win:dir": "node scripts/build-windows.cjs dir",
+    "build:linux": "electron-builder --linux AppImage --x64"
   },
   "devDependencies": {
     "electron": "45.3.0",
@@ -62,6 +63,13 @@
     },
     "portable": {
       "artifactName": "O-Isym-${version}-Windows-${arch}-Portable.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icons/app.png",
+      "category": "Office"
     }
   },
   "engines": {
