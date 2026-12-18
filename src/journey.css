@@ -47,3 +47,5 @@
 #app .workspace-sidebar .nav-item.active .icon-glyph{color:white!important}
 #app[data-kids="false"] .workspace-sidebar{background:linear-gradient(165deg,#6193be1f,#55c8b412),var(--studio-panel,var(--surface,#edf3f8))}
 #app[data-kids="false"] .workspace-main:not([data-view^="kids-"]){background:linear-gradient(128deg,#71aabe18,transparent 48%,#64d4bd12)}
+.j-trail.j-valley{background-image:url(valley.webp)}
+#app #main-content .j-pair .j-lake.j-sun{background:linear-gradient(95deg,#161939ef,#29336182 65%,transparent),url(valley.webp) center 60%/cover!important}
