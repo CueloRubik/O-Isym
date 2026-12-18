@@ -107,6 +107,7 @@ function createWindow(options = {}) {
 
   mainWindow = win;
   win.once('ready-to-show', () => { if (options.show !== false) win.show(); });
+  if (process.platform === 'linux') win.webContents.once('did-finish-load', () => { if (!win.isDestroyed()) { win.show(); win.focus(); } });
   win.webContents.on('did-finish-load', deliverPendingTaskReminder);
   let closePending = false;
   let closeApproved = false;
